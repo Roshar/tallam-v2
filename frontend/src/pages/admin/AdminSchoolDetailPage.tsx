@@ -1198,7 +1198,7 @@ export function AdminSchoolDetailPage() {
             <div className="admin-reset-modal__body">
               <p>
                 Передайте школе ссылку и готовый текст для копирования. Ссылка
-                одноразовая, действует 24 часа - до{" "}
+                одноразовая, действует до{" "}
                 <strong>
                   {new Intl.DateTimeFormat("ru-RU", {
                     dateStyle: "medium",
