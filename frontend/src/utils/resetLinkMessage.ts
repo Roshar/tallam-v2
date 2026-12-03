@@ -14,14 +14,22 @@ export function resetLinkMessage(input: {
     timeStyle: "short",
   }).format(new Date(input.expiresAt));
 
+  let loginUrl = "https://tallam.ru/auth";
+  try {
+    loginUrl = `${new URL(input.resetUrl).origin}/auth`;
+  } catch {
+    // оставляем адрес платформы по умолчанию
+  }
+
   return [
     "Смена пароля в Tallam",
     "",
-    "Перейдите по ссылке, задайте новый пароль и сохраните его:",
+    `Логин: ${input.email}`,
+    `Ссылка на платформу: ${loginUrl}`,
+    `Ссылка для смены пароля (одноразовая, действует до ${until}):`,
     input.resetUrl,
     "",
-    `Логин: ${input.email}`,
-    `Ссылка одноразовая. Действует до ${until}.`,
+    "Перейдите по ссылке для смены пароля, задайте новый пароль и сохраните его.",
     "После сохранения нового пароля ссылка станет недействительной.",
     "Если ссылка устарела, запросите новую у администратора Tallam.",
   ].join("\n");
