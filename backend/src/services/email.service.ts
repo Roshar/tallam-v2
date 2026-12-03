@@ -81,22 +81,41 @@ export async function sendMail(input: {
 export async function sendPasswordResetEmail(
   to: string,
   resetUrl: string,
+  expiresAt: Date,
 ): Promise<void> {
-  const subject = "Восстановление пароля - Tallam";
+  const until = new Intl.DateTimeFormat("ru-RU", {
+    dateStyle: "long",
+    timeStyle: "short",
+  }).format(expiresAt);
+  let loginUrl = "https://tallam.ru/auth";
+  try {
+    loginUrl = `${new URL(resetUrl).origin}/auth`;
+  } catch {
+    // оставляем адрес платформы по умолчанию
+  }
+  const subject = "Смена пароля в Tallam";
   const text = [
-    "Вы запросили восстановление пароля для личного кабинета школы Tallam.",
+    "Смена пароля в Tallam",
     "",
-    "Перейдите по ссылке, чтобы задать новый пароль:",
+    `Логин: ${to}`,
+    `Ссылка на платформу: ${loginUrl}`,
+    `Ссылка для смены пароля (одноразовая, действует до ${until}):`,
     resetUrl,
     "",
-    "Ссылка действует ограниченное время. Если вы не запрашивали сброс пароля, просто проигнорируйте это письмо.",
+    "Перейдите по ссылке для смены пароля, задайте новый пароль и сохраните его.",
+    "После сохранения нового пароля ссылка станет недействительной.",
+    "Если ссылка устарела, запросите новую у администратора Tallam.",
   ].join("\n");
 
   const html = `
-    <p>Вы запросили восстановление пароля для личного кабинета школы <strong>Tallam</strong>.</p>
-    <p><a href="${resetUrl}">Задать новый пароль</a></p>
-    <p>Или скопируйте ссылку в браузер:<br><span>${resetUrl}</span></p>
-    <p>Ссылка действует ограниченное время. Если вы не запрашивали сброс пароля, просто проигнорируйте это письмо.</p>
+    <p><strong>Смена пароля в Tallam</strong></p>
+    <p>Логин: <strong>${to}</strong><br>
+    Ссылка на платформу: <a href="${loginUrl}">${loginUrl}</a></p>
+    <p>Ссылка для смены пароля (одноразовая, действует до ${until}):<br>
+    <a href="${resetUrl}">${resetUrl}</a></p>
+    <p>Перейдите по ссылке для смены пароля, задайте новый пароль и сохраните его.</p>
+    <p>После сохранения нового пароля ссылка станет недействительной.</p>
+    <p>Если ссылка устарела, запросите новую у администратора Tallam.</p>
   `;
 
   const mailer = getTransporter();

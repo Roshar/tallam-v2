@@ -99,8 +99,8 @@ export async function requestSchoolPasswordReset(email: string): Promise<void> {
     return;
   }
 
-  const { resetUrl } = await createResetLink(user);
-  await sendPasswordResetEmail(user.email, resetUrl);
+  const { resetUrl, expiresAt } = await createResetLink(user);
+  await sendPasswordResetEmail(user.email, resetUrl, expiresAt);
 }
 
 export async function createSchoolPasswordResetLink(
