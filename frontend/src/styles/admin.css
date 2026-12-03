@@ -2177,3 +2177,12 @@
   height: 1rem;
   margin: 0;
 }
+
+.admin-reset-modal__message {
+  width: 100%;
+  min-height: 230px;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}

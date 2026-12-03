@@ -524,22 +524,15 @@ export function AdminSubscriptionsPage() {
             </div>
 
             <div className="admin-reset-modal__body">
-              <p>
-                Передайте школе ссылку и готовый текст для копирования. Ссылка
-                одноразовая, действует до{" "}
-                <strong>
-                  {new Intl.DateTimeFormat("ru-RU", {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  }).format(new Date(resetLink.expiresAt))}
-                </strong>
-                . После сохранения нового пароля она станет недействительной,
-                логин остается прежним.
-              </p>
-              <input
-                className="form-input admin-reset-modal__link"
-                value={resetLink.resetUrl}
+              <textarea
+                className="form-input admin-reset-modal__message"
+                value={resetLinkMessage({
+                  resetUrl: resetLink.resetUrl,
+                  email: resetLink.email,
+                  expiresAt: resetLink.expiresAt,
+                })}
                 readOnly
+                rows={11}
                 onFocus={(event) => event.currentTarget.select()}
               />
             </div>
