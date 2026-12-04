@@ -102,6 +102,9 @@ function formatSourceDate(value?: string | null): string {
 }
 
 function sourceLine(source: AiSource): string {
+  if (source.type === "teacher_search") {
+    return source.title;
+  }
   if (source.type === "lesson_card") {
     return `Карточка урока №${source.cardId ?? "-"}${
       source.date ? ` от ${formatSourceDate(source.date)}` : ""

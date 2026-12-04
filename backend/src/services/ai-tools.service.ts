@@ -11,7 +11,7 @@ import { CARD_SCALES, type CardTypeKind } from "./evaluation-scale.js";
 import { getEvaluationDetail } from "./card-view.service.js";
 
 export interface AiToolSource {
-  type: "school_analytics" | "lesson_card" | "teacher_analytics";
+  type: "school_analytics" | "lesson_card" | "teacher_analytics" | "teacher_search";
   title: string;
   periodFrom?: string | null;
   periodTo?: string | null;
@@ -68,6 +68,29 @@ export const AI_TOOL_DEFINITIONS = [
           card_id: { type: "integer", description: "ID карточки из ссылки" },
         },
         required: ["teacher_id", "card_id"],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "find_teachers_by_name",
+      description:
+        "Найти педагогов своей школы по фамилии или ФИО. Возвращает ID, ФИО и должность. Используй, когда пользователь называет педагога по имени, а затем передавай полученный ID в get_teacher_analytics или get_lesson_card.",
+      parameters: {
+        type: "object",
+        properties: {
+          query: {
+            type: "string",
+            description: "Фамилия или ФИО педагога, например Хехоева или Хехоева Разет",
+          },
+          limit: {
+            type: "integer",
+            description: "Сколько совпадений вернуть, от 1 до 10. По умолчанию 5.",
+          },
+        },
+        required: ["query"],
         additionalProperties: false,
       },
     },
@@ -281,6 +304,89 @@ async function lessonCardTool(
   };
 }
 
+async function teacherSearchTool(
+  schoolId: number,
+  args: Record<string, unknown>,
+): Promise<AiToolResult> {
+  const queryText = String(args.query ?? "").trim().slice(0, 120);
+  const requestedLimit = Number(args.limit);
+  const limit = Number.isFinite(requestedLimit)
+    ? Math.min(10, Math.max(1, Math.trunc(requestedLimit)))
+    : 5;
+
+  if (!queryText) {
+    return {
+      data: { found: false, reason: "Укажите фамилию или ФИО педагога" },
+      source: null,
+    };
+  }
+
+  const tokens = queryText
+    .split(/\s+/)
+    .map((token) => token.trim())
+    .filter((token) => token.length >= 2)
+    .slice(0, 4);
+  if (!tokens.length) {
+    return {
+      data: { found: false, reason: "Укажите фамилию или ФИО педагога" },
+      source: null,
+    };
+  }
+
+  const conditions = tokens.map(
+    () => `(t.surname LIKE ? OR t.firstname LIKE ? OR t.patronymic LIKE ? OR CONCAT_WS(' ', t.surname, t.firstname, t.patronymic) LIKE ?)`,
+  );
+  const params: Array<string | number> = [schoolId];
+  tokens.forEach((token) => {
+    const like = `%${token}%`;
+    params.push(like, like, like, like);
+  });
+  params.push(limit);
+
+  const rows = await query<
+    {
+      id_teacher: string;
+      surname: string;
+      firstname: string;
+      patronymic: string | null;
+      title_position: string | null;
+    }[]
+  >(
+    `SELECT t.id_teacher, t.surname, t.firstname, t.patronymic,
+            p.title_position
+     FROM teachers t
+     LEFT JOIN position p ON t.position = p.id_position
+     WHERE t.school_id = ?
+       AND (${conditions.join(" OR ")})
+     ORDER BY t.surname ASC, t.firstname ASC
+     LIMIT ?`,
+    params,
+  );
+
+  const teachers = rows.map((row) => ({
+    id: row.id_teacher,
+    fullName: [row.surname, row.firstname, row.patronymic]
+      .filter(Boolean)
+      .join(" "),
+    position: row.title_position,
+  }));
+
+  return {
+    data: {
+      found: teachers.length > 0,
+      query: queryText,
+      count: teachers.length,
+      teachers,
+      hint: teachers.length
+        ? "Используй ID из teachers для get_teacher_analytics. ФИО можно приводить в ответе: это педагоги своей школы."
+        : "Педагог с таким ФИО в вашей школе не найден.",
+    },
+    source: teachers.length
+      ? { type: "teacher_search", title: `Поиск педагога: ${queryText}` }
+      : null,
+  };
+}
+
 async function teacherAnalyticsTool(
   schoolId: number,
   args: Record<string, unknown>,
@@ -362,6 +468,8 @@ export async function executeAiTool(
       return lessonCardTool(schoolId, args);
     case "get_teacher_analytics":
       return teacherAnalyticsTool(schoolId, args);
+    case "find_teachers_by_name":
+      return teacherSearchTool(schoolId, args);
     default:
       return { data: { error: "Инструмент недоступен" }, source: null };
   }
@@ -391,7 +499,7 @@ export async function resolveInternalLinks(
     const found = Boolean(result.data.found);
     return {
       context: found
-        ? `Пользователь приложил внутреннюю ссылку на карточку анализа урока. Данные карточки (JSON): ${JSON.stringify(result.data)}. Используй эти данные в ответе, не говори, что не можешь открыть ссылку. Не называй ФИО педагога.`
+        ? `Пользователь приложил внутреннюю ссылку на карточку анализа урока. Данные карточки (JSON): ${JSON.stringify(result.data)}. Используй эти данные в ответе, не говори, что не можешь открыть ссылку. ФИО педагога своей школы можно назвать, если оно есть в данных.`
         : `Пользователь приложил ссылку на карточку анализа урока, но карточка не найдена в его школе. Скажи об этом и предложи открыть раздел «Анализ урока».`,
       sources: result.source ? [result.source] : [],
     };

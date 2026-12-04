@@ -1,4 +1,6 @@
 import type { Request, Response } from "express";
+import fs from "node:fs";
+import path from "node:path";
 import {
   AiAssistantError,
   chatWithAssistant,
@@ -79,6 +81,29 @@ export async function conversation(req: Request, res: Response) {
     console.error("AI conversation error:", error);
     return res.status(500).json({ error: "Не удалось загрузить диалог" });
   }
+}
+
+export async function report(req: Request, res: Response) {
+  const user = schoolUser(req);
+  if (!user) return res.status(401).json({ error: "Требуется авторизация" });
+  if (!isAiAssistantSchool(user.schoolId)) {
+    return res.status(403).json({ error: "Чат поддержки пока недоступен" });
+  }
+
+  const filename = String(req.params.filename ?? "");
+  if (!/^[a-zA-Z0-9._-]+\.docx$/.test(filename)) {
+    return res.status(400).json({ error: "Некорректный файл" });
+  }
+
+  const filePath = path.join(process.cwd(), "data", "ai-reports", filename);
+  if (!fs.existsSync(filePath)) {
+    return res.status(404).json({ error: "Файл не найден" });
+  }
+
+  return res.download(
+    filePath,
+    "Аналитическая_справка_Аллероевская_СШ2_2026-2027.docx",
+  );
 }
 
 export async function usage(req: Request, res: Response) {

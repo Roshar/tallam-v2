@@ -1,7 +1,8 @@
 export type AiSourceType =
   | "school_analytics"
   | "lesson_card"
-  | "teacher_analytics";
+  | "teacher_analytics"
+  | "teacher_search";
 
 export interface AiSource {
   type: AiSourceType;

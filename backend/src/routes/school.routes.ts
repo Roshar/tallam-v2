@@ -26,6 +26,7 @@ router.get(
   aiAssistantController.conversation,
 );
 router.get("/ai/usage", aiAssistantController.usage);
+router.get("/ai/reports/:filename", aiAssistantController.report);
 router.post("/ai/chat", aiAssistantController.chat);
 router.delete(
   "/ai/conversations/:conversationId",
