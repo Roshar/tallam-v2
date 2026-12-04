@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   AiAssistantError,
   chatWithAssistant,
@@ -95,7 +96,11 @@ export async function report(req: Request, res: Response) {
     return res.status(400).json({ error: "Некорректный файл" });
   }
 
-  const filePath = path.join(process.cwd(), "data", "ai-reports", filename);
+  const reportsDir = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "../../data/ai-reports",
+  );
+  const filePath = path.join(reportsDir, filename);
   if (!fs.existsSync(filePath)) {
     return res.status(404).json({ error: "Файл не найден" });
   }
