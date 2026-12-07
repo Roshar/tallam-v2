@@ -185,3 +185,27 @@
   color: #7f93aa;
   opacity: 0.75;
 }
+
+:root[data-theme="dark"] .school-home__hero {
+  background: linear-gradient(135deg, #1a2d42 0%, #162331 58%, #172230 100%);
+  border-color: var(--color-border);
+}
+
+:root[data-theme="dark"] .cabinet-welcome {
+  background: linear-gradient(135deg, #1a2d42 0%, #172230 100%);
+  border-color: var(--color-border);
+}
+
+:root[data-theme="dark"] .school-home__title,
+:root[data-theme="dark"] .school-home__eyebrow,
+:root[data-theme="dark"] .school-home__lead {
+  color: var(--color-text);
+}
+
+:root[data-theme="dark"] .school-home__eyebrow {
+  color: var(--color-darkblue);
+}
+
+:root[data-theme="dark"] .school-home__lead {
+  color: var(--color-text-muted);
+}
