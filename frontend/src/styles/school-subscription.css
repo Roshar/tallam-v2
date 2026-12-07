@@ -48,7 +48,7 @@
 
 .school-sub__banner--active {
   border-color: #b7e0c2;
-  background: #f3fbf5;
+  background: var(--color-surface-soft);
 }
 
 .school-sub__banner--expiring,
@@ -118,7 +118,7 @@
   height: 8px;
   overflow: hidden;
   border-radius: var(--radius-full);
-  background: #e7eef7;
+  background: var(--color-surface-soft);
 }
 
 .school-sub__bar-fill {
@@ -438,12 +438,12 @@
 
 .school-renewal__status--documents_ready {
   border-color: #b7d3f2;
-  background: #f1f7fd;
+  background: var(--color-surface-soft);
 }
 
 .school-renewal__status--paid {
   border-color: #b7e0c2;
-  background: #f3fbf5;
+  background: var(--color-surface-soft);
 }
 
 .school-renewal__status--cancelled {

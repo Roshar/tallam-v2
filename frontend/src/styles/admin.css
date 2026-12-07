@@ -136,7 +136,7 @@
 }
 
 .admin-renewals__row--selected {
-  background: #eef5fd;
+  background: var(--color-surface-soft);
 }
 
 .admin-renewals__open {
@@ -227,7 +227,7 @@
   margin: 1rem 0 0;
   padding: 0.75rem;
   border-radius: var(--radius-sm);
-  background: #f3fbf5;
+  background: var(--color-surface-soft);
   font-size: 0.85rem;
 }
 
@@ -248,12 +248,12 @@
 }
 
 .admin-renewal-status--documents_ready {
-  background: #e7f1fc;
+  background: var(--color-surface-soft);
   color: var(--color-darkblue);
 }
 
 .admin-renewal-status--paid {
-  background: #e8f5e7;
+  background: var(--color-surface-soft);
   color: var(--color-success);
 }
 
@@ -344,7 +344,7 @@
 }
 
 .admin-log-status--success {
-  background: #e8f5e7;
+  background: var(--color-surface-soft);
   color: var(--color-success);
 }
 
@@ -550,7 +550,7 @@
   flex: 0 0 2.6rem;
   height: 2.6rem;
   border-radius: 0.75rem;
-  background: #eaf3fd;
+  background: var(--color-surface-soft);
   color: var(--color-darkblue);
   font-size: 0.8rem;
   font-weight: 800;
@@ -692,7 +692,7 @@
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 0.65rem;
-  background: #f0f5fb;
+  background: var(--color-surface-soft);
   color: var(--color-darkblue);
   font-size: 0.7rem;
   font-weight: 700;
@@ -755,7 +755,7 @@
 }
 
 .admin-status--empty {
-  background: #eef1f5;
+  background: var(--color-surface-soft);
   color: var(--color-text-muted);
 }
 
@@ -842,7 +842,7 @@
 }
 
 .admin-health__dot--blocked {
-  background: #e07834;
+  background: var(--color-surface-soft);
 }
 
 .admin-health__dot--empty {
@@ -856,7 +856,7 @@
   margin: 1.1rem 1.25rem 0;
   padding: 0.85rem;
   border-radius: var(--radius-sm);
-  background: #f3f8fe;
+  background: var(--color-surface-soft);
   color: var(--color-darkblue);
   font-size: 0.78rem;
 }
@@ -894,7 +894,7 @@
   padding: 0.9rem 1rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #f7fafc;
+  background: var(--color-surface-soft);
 }
 
 .admin-visits__periods span,
@@ -1020,7 +1020,7 @@
   flex-shrink: 0;
   padding: 0.45rem 0.75rem;
   border-radius: var(--radius-full);
-  background: #e8f1fb;
+  background: var(--color-surface-soft);
   color: var(--color-darkblue);
   font-size: 0.8rem;
   font-weight: 700;
@@ -1157,7 +1157,7 @@
 .admin-copy-button:hover,
 .admin-copy-button:focus-visible {
   border-color: var(--color-border);
-  background: #eef5fd;
+  background: var(--color-surface-soft);
   color: var(--color-darkblue);
 }
 
@@ -1222,17 +1222,17 @@
 }
 
 .admin-subscription-status--scheduled {
-  background: #e8f1fb;
+  background: var(--color-surface-soft);
   color: var(--color-darkblue);
 }
 
 .admin-subscription-status--cancelled {
-  background: #f3f5f8;
+  background: var(--color-surface-soft);
   color: #5b6b7c;
 }
 
 .admin-subscription-status--missing {
-  background: #eef1f5;
+  background: var(--color-surface-soft);
   color: var(--color-text-muted);
 }
 
@@ -1256,7 +1256,7 @@
 }
 
 .admin-cabinet-access--none {
-  background: #eef1f5;
+  background: var(--color-surface-soft);
   color: var(--color-text-muted);
 }
 
@@ -1345,7 +1345,7 @@
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: #f8d4d4;
+  background: var(--color-surface-soft);
 }
 
 .admin-activate-form {
@@ -1557,7 +1557,7 @@
   margin: 1rem 0 0.65rem;
   overflow: hidden;
   border-radius: var(--radius-full);
-  background: #e8eef5;
+  background: var(--color-surface-soft);
 }
 
 .admin-school-detail__progress span {
@@ -1589,7 +1589,7 @@
   margin-top: 1rem;
   padding: 0.85rem 0.95rem;
   border-radius: var(--radius-sm);
-  background: #f6f8fb;
+  background: var(--color-surface-soft);
 }
 
 .admin-school-detail__note strong,
@@ -1631,7 +1631,7 @@
   height: 8px;
   overflow: hidden;
   border-radius: var(--radius-full);
-  background: #e8eef5;
+  background: var(--color-surface-soft);
 }
 
 .admin-school-detail__year-chart i {
@@ -1654,7 +1654,7 @@
 .admin-school-detail__projects span {
   padding: 0.3rem 0.6rem;
   border-radius: var(--radius-full);
-  background: #e8f1fb;
+  background: var(--color-surface-soft);
   color: var(--color-darkblue);
   font-size: 0.75rem;
   font-weight: 600;
@@ -1750,7 +1750,7 @@
   padding: 0.75rem 0.85rem;
   border: 1px solid #f4c2c2;
   border-radius: var(--radius-md);
-  background: #fdf6f6;
+  background: var(--color-surface-soft);
 }
 
 .admin-purge-modal__counts dt {

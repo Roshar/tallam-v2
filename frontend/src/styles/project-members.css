@@ -55,7 +55,7 @@
 }
 
 .project-member-list__item:hover {
-  background: #f7fbff;
+  background: var(--color-surface-soft);
 }
 
 .project-member-list__name {

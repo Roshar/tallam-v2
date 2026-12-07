@@ -122,7 +122,7 @@
   padding: 8px;
   overflow: auto;
   border-radius: 6px;
-  background: #f7f9fc;
+  background: var(--color-surface-soft);
   color: var(--color-text);
   font-size: 12px;
   line-height: 1.5;
@@ -149,12 +149,12 @@
 }
 
 .admin-ai__status--ok {
-  background: #e8f7ef;
+  background: var(--color-surface-soft);
   color: var(--color-success);
 }
 
 .admin-ai__status--error {
-  background: #fee4e2;
+  background: var(--color-surface-soft);
   color: var(--color-error);
 }
 
@@ -180,7 +180,7 @@
   padding: 10px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
-  background: #fbfcfe;
+  background: var(--color-surface-soft);
 }
 
 .admin-ai__suggestion-head {

@@ -85,7 +85,7 @@
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: #f8d4d4;
+  background: var(--color-surface-soft);
 }
 
 /* Form */
@@ -236,7 +236,7 @@ input[type="number"].form-input::-webkit-inner-spin-button {
   padding: 1rem 1.15rem;
   border-radius: var(--radius-md);
   color: var(--color-text);
-  background: #f3f7fc;
+  background: var(--color-surface-soft);
   border: 1px solid #d7e3f2;
 }
 
@@ -411,7 +411,7 @@ input[type="number"].form-input::-webkit-inner-spin-button {
 .home-stats__bar {
   height: 0.65rem;
   border-radius: var(--radius-full);
-  background: #e8eef5;
+  background: var(--color-surface-soft);
   overflow: hidden;
 }
 

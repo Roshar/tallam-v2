@@ -154,7 +154,7 @@
 
 .dossier__deadline--soon {
   border-left-color: var(--color-warning);
-  background: #fdf6e7;
+  background: var(--color-surface-soft);
 }
 
 .dossier__deadline--overdue {

@@ -66,7 +66,7 @@
   display: inline-flex;
   padding: 0.25rem 0.65rem;
   border-radius: var(--radius-full);
-  background: #edf5ff;
+  background: var(--color-surface-soft);
   color: var(--color-darkblue);
   font-size: 0.85rem;
   font-weight: 600;
@@ -93,12 +93,12 @@
 }
 
 .project-badge--active {
-  background: #edf5ff;
+  background: var(--color-surface-soft);
   color: var(--color-darkblue);
 }
 
 .project-badge--neutral {
-  background: #f3f4f6;
+  background: var(--color-surface-soft);
   color: #5b6470;
 }
 

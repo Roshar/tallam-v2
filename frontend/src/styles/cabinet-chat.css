@@ -89,7 +89,7 @@
 }
 
 .cabinet-chat__actions button:hover {
-  background: #f1f5fa;
+  background: var(--color-surface-soft);
   color: var(--color-darkblue);
 }
 
@@ -120,7 +120,7 @@
 }
 
 .cabinet-chat__history-row:hover {
-  background: #f6f8fb;
+  background: var(--color-surface-soft);
 }
 
 .cabinet-chat__history-item {
@@ -175,7 +175,7 @@
 }
 
 .cabinet-chat__history-delete:hover {
-  background: #fee4e2;
+  background: var(--color-surface-soft);
   color: var(--color-error);
 }
 
@@ -200,7 +200,7 @@
   min-height: 0;
   overflow-y: auto;
   padding: 14px;
-  background: #f7f9fc;
+  background: var(--color-surface-soft);
 }
 
 .cabinet-chat__loading {
@@ -336,7 +336,7 @@
 .cabinet-chat__markdown code {
   padding: 1px 4px;
   border-radius: 4px;
-  background: #f1f5fa;
+  background: var(--color-surface-soft);
   font-size: 11px;
 }
 

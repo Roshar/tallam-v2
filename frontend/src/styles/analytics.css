@@ -109,7 +109,7 @@
 }
 
 .analytics-delta--up {
-  background: #e8f5ec;
+  background: var(--color-surface-soft);
   color: var(--color-success);
 }
 

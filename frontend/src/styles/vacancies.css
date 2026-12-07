@@ -89,7 +89,7 @@
 
 .vacancy-status--closed,
 .vacancy-status--expired {
-  background: #f3f5f8;
+  background: var(--color-surface-soft);
   color: var(--color-text-muted);
 }
 
