@@ -8,7 +8,7 @@
 }
 
 .impersonation-banner {
-  background: #2e609a;
+  background: var(--color-darkblue);
   color: #fff;
 }
 
@@ -85,7 +85,7 @@
 
 .cabinet-tabs {
   border-top: 1px solid var(--color-border);
-  background: #f7fafe;
+  background: var(--color-surface-soft);
 }
 
 .cabinet-tabs__inner {
@@ -147,7 +147,7 @@
   margin-left: 0.45rem;
   padding: 0.12rem 0.4rem;
   border-radius: 999px;
-  background: #c43d3d;
+  background: var(--color-error);
   color: #fff;
   font-size: 0.68rem;
   font-weight: 700;
@@ -264,7 +264,7 @@
   padding: 1rem 1.1rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .school-home__card-type span {
@@ -301,7 +301,7 @@
   margin-bottom: 1.75rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #fbfdff;
+  background: var(--color-surface-alt);
 }
 
 .school-home__panel-lead {
@@ -371,7 +371,7 @@
 }
 
 .school-home__tag--progress {
-  background: #fff4d6;
+  background: var(--color-warning-bg);
   color: #8a6a12;
 }
 
@@ -415,7 +415,7 @@
   max-width: 78%;
   padding: 0.7rem 0.85rem;
   border-radius: 12px 12px 12px 4px;
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
 }
 
@@ -474,7 +474,7 @@
   padding: 0.95rem 1.1rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #fbfdff;
+  background: var(--color-surface-alt);
   text-decoration: none;
   color: inherit;
 }
@@ -520,7 +520,7 @@
   margin-right: 0.45rem;
   padding: 0.1rem 0.4rem;
   border-radius: 999px;
-  background: #c43d3d;
+  background: var(--color-error);
   color: #fff;
   font-size: 0.68rem;
   font-weight: 700;
@@ -547,7 +547,7 @@
   padding: 1rem 1.1rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #fbfdff;
+  background: var(--color-surface-alt);
 }
 
 .school-guide__step h3 {
@@ -625,7 +625,7 @@
   padding: 1.25rem 1.35rem 1.4rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #f7fafe;
+  background: var(--color-surface-soft);
 }
 
 .school-password h3 {
@@ -850,7 +850,7 @@
 }
 
 .school-home__hero-actions .btn-outline {
-  background: #fff;
+  background: var(--color-surface);
 }
 
 @media (max-width: 900px) {
@@ -892,14 +892,14 @@
   padding: 0.85rem 1rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #fbfdff;
+  background: var(--color-surface-alt);
   text-decoration: none;
   transition: border-color 0.2s, background 0.2s;
 }
 
 .school-home__metric:hover {
   border-color: var(--color-darkblue);
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .school-home__metric-value {
@@ -927,7 +927,7 @@
   padding: 0.85rem 1rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #fbfdff;
+  background: var(--color-surface-alt);
 }
 
 .school-home__quick-title {
@@ -947,7 +947,7 @@
   padding: 0.6rem 0.85rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-darkblue);
   font-size: 0.9rem;
   font-weight: 600;
@@ -969,7 +969,7 @@
   padding: 0.6rem 0.9rem;
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-sm);
-  background: #fbfdff;
+  background: var(--color-surface-alt);
   font-size: 0.86rem;
   color: var(--color-text-muted);
 }
@@ -995,7 +995,7 @@
   padding: 0.9rem 1.1rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #fbfdff;
+  background: var(--color-surface-alt);
 }
 
 .school-home__details summary {

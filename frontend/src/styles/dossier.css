@@ -61,7 +61,7 @@
   padding: 14px;
   border: 1px solid var(--color-border, #e2e6ee);
   border-radius: 12px;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .dossier__eval--empty {
@@ -153,13 +153,13 @@
 }
 
 .dossier__deadline--soon {
-  border-left-color: #e8a33d;
+  border-left-color: var(--color-warning);
   background: #fdf6e7;
 }
 
 .dossier__deadline--overdue {
-  border-left-color: #d64545;
-  background: #fdecec;
+  border-left-color: var(--color-error);
+  background: var(--color-error-bg);
 }
 
 .dossier__deadline--unknown {

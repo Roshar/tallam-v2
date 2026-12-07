@@ -6,12 +6,19 @@
   --color-brightblue: #6cb4ff;
   --color-darkblue-hover: #8cc2f0;
   --color-success: #7ad06a;
+  --color-warning: #f0c96a;
   --color-error: #ff8f8f;
   --color-error-bg: #3b2025;
   --color-text: #e6eef8;
   --color-text-muted: #a7b9cd;
   --color-border: #33475e;
   --color-surface: #172230;
+  --color-surface-soft: #131f2c;
+  --color-surface-alt: #162331;
+  --color-surface-blue: #1a2d42;
+  --color-success-bg: #1d3324;
+  --color-warning-bg: #332b1c;
+  --color-error-bg-soft: #2c1c20;
   --color-bg: #0e1723;
 
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
@@ -31,7 +38,7 @@
 :root[data-theme="dark"] .cabinet-header,
 :root[data-theme="dark"] .cabinet-nav,
 :root[data-theme="dark"] .auth-mobile-header {
-  background: #111d2a;
+  background: var(--color-text)d2a;
   border-color: var(--color-border);
   color: var(--color-text);
 }
@@ -101,7 +108,7 @@
 :root[data-theme="dark"] input,
 :root[data-theme="dark"] select,
 :root[data-theme="dark"] textarea {
-  background: #111d2a;
+  background: var(--color-text)d2a;
   border-color: var(--color-border);
   color: var(--color-text);
 }
@@ -113,7 +120,7 @@
 }
 
 :root[data-theme="dark"] .btn-primary {
-  background: #2e609a;
+  background: var(--color-darkblue);
   color: #fff;
 }
 
@@ -147,18 +154,18 @@
 }
 
 :root[data-theme="dark"] .cabinet-chat__launcher {
-  background: #2e609a;
+  background: var(--color-darkblue);
   color: #fff;
 }
 
 :root[data-theme="dark"] .cabinet-chat__header,
 :root[data-theme="dark"] .cabinet-chat__history-head {
-  background: #111d2a;
+  background: var(--color-text)d2a;
   border-color: var(--color-border);
 }
 
 :root[data-theme="dark"] .cabinet-chat__message--user .cabinet-chat__bubble {
-  background: #2e609a;
+  background: var(--color-darkblue);
   color: #fff;
 }
 
@@ -169,4 +176,12 @@
 
 :root[data-theme="dark"] .cabinet-chat__sources {
   color: var(--color-text-muted);
+}
+
+
+:root[data-theme="dark"] .cabinet-nav__link--disabled,
+:root[data-theme="dark"] .cabinet-nav__link[aria-disabled="true"],
+:root[data-theme="dark"] .cabinet-nav__soon {
+  color: #7f93aa;
+  opacity: 0.75;
 }

@@ -25,7 +25,7 @@
   padding: 1.25rem 1.4rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--color-surface);
   box-shadow: var(--shadow-sm);
 }
 
@@ -54,17 +54,17 @@
 .school-sub__banner--expiring,
 .school-sub__banner--scheduled {
   border-color: #f0d48a;
-  background: #fff8e8;
+  background: var(--color-warning-bg);
 }
 
 .school-sub__banner--expired,
 .school-sub__banner--blocked {
   border-color: #f0b6b6;
-  background: #fff5f5;
+  background: var(--color-error-bg-soft);
 }
 
 .school-sub__banner--missing {
-  background: #f7fafe;
+  background: var(--color-surface-soft);
 }
 
 .school-sub__lock {
@@ -84,7 +84,7 @@
   padding: 1rem 1.1rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .school-sub__facts span {
@@ -102,7 +102,7 @@
   padding: 1rem 1.15rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .school-sub__progress-top {
@@ -153,7 +153,7 @@
   padding: 1.2rem 1.3rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #f7fafe;
+  background: var(--color-surface-soft);
 }
 
 .school-sub__payment-check-copy {
@@ -204,7 +204,7 @@
   padding: 1.2rem 1.3rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--color-surface);
   box-shadow: var(--shadow-sm);
 }
 
@@ -231,7 +231,7 @@
   padding: 0.6rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .school-sub__amount {
@@ -385,12 +385,12 @@
   padding: 1.3rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--color-surface);
   box-shadow: var(--shadow-sm);
 }
 
 .school-renewal--inactive {
-  background: #f7fafe;
+  background: var(--color-surface-soft);
 }
 
 .school-renewal h3,
@@ -419,7 +419,7 @@
   flex-shrink: 0;
   padding: 0.35rem 0.65rem;
   border-radius: var(--radius-full);
-  background: #edf7ea;
+  background: var(--color-success-bg);
   color: var(--color-success);
   font-size: 0.75rem;
   font-weight: 700;
@@ -433,7 +433,7 @@
   padding: 1rem;
   border: 1px solid #f0d48a;
   border-radius: var(--radius-sm);
-  background: #fff8e8;
+  background: var(--color-warning-bg);
 }
 
 .school-renewal__status--documents_ready {
@@ -448,7 +448,7 @@
 
 .school-renewal__status--cancelled {
   border-color: #f0b6b6;
-  background: #fff5f5;
+  background: var(--color-error-bg-soft);
 }
 
 .school-renewal__status p {
@@ -507,7 +507,7 @@
   gap: 0.65rem;
   padding: 0.85rem;
   border-radius: var(--radius-sm);
-  background: #f7fafe;
+  background: var(--color-surface-soft);
   font-size: 0.88rem;
 }
 

@@ -97,11 +97,11 @@
 }
 
 .project-teacher__year:hover:not(.active) {
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--color-surface);
 }
 
 .project-teacher__year.active {
-  background: #fff;
+  background: var(--color-surface);
   box-shadow: var(--shadow-sm);
 }
 

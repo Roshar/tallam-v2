@@ -110,7 +110,7 @@
 
 .analytics-delta--up {
   background: #e8f5ec;
-  color: #1f7a3d;
+  color: var(--color-success);
 }
 
 .analytics-delta--down {
@@ -254,7 +254,7 @@
 }
 
 .analytics-highlights__title--good {
-  color: #1f7a3d;
+  color: var(--color-success);
 }
 
 .analytics-highlights__title--weak {

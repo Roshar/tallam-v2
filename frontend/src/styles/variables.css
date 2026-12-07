@@ -1,15 +1,21 @@
 :root {
-  --color-lightblue: #c7d9ed;
-  --color-darkblue: #2e609a;
+  --color-lightblue: var(--color-lightblue);
+  --color-darkblue: var(--color-darkblue);
   --color-brightblue: #52a1ff;
-  --color-darkblue-hover: #1a4474;
-  --color-success: #267712;
+  --color-darkblue-hover: var(--color-darkblue-hover);
+  --color-success: var(--color-success);
   --color-error: #c82d2d;
   --color-error-bg: #fdecec;
-  --color-text: #2c3e50;
-  --color-text-muted: #6b7c93;
-  --color-border: #d4e2f2;
+  --color-text: var(--color-text);
+  --color-text-muted: var(--color-text-muted);
+  --color-border: var(--color-border);
   --color-surface: #ffffff;
+  --color-surface-soft: #f7fafe;
+  --color-surface-alt: #fbfdff;
+  --color-surface-blue: #eaf3ff;
+  --color-success-bg: #edf7ea;
+  --color-warning-bg: #fff8e8;
+  --color-error-bg-soft: #fff6f6;
   --color-bg: #eef4fb;
 
   --font-main: "Istok Web", sans-serif;

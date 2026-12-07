@@ -13,7 +13,7 @@
   padding: 14px 16px;
   border: 1px solid var(--color-border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .admin-ai__stat span {
@@ -35,7 +35,7 @@
   padding: 16px;
   border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .admin-ai__panel-head {
@@ -150,17 +150,17 @@
 
 .admin-ai__status--ok {
   background: #e8f7ef;
-  color: #067647;
+  color: var(--color-success);
 }
 
 .admin-ai__status--error {
   background: #fee4e2;
-  color: #b42318;
+  color: var(--color-error);
 }
 
 .admin-ai__status--blocked {
-  background: #fff3d6;
-  color: #8a5a00;
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
 }
 
 .admin-ai__grid {
@@ -276,6 +276,6 @@
 }
 
 .admin-ai__removed {
-  color: #b42318 !important;
+  color: var(--color-error) !important;
   font-weight: 600;
 }

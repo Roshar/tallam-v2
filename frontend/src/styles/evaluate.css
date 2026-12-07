@@ -126,7 +126,7 @@
   overflow: hidden;
   border: 1px solid #d7e0eb;
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .evaluate-table {
@@ -202,7 +202,7 @@
   margin-top: 0.1rem;
   border: none;
   border-radius: 50%;
-  background: #2e609a;
+  background: var(--color-darkblue);
   color: #fff;
   font-size: 0.8rem;
   font-weight: 700;
@@ -230,7 +230,7 @@
   padding: 0.85rem 1.1rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--color-surface);
   position: sticky;
   bottom: 0.75rem;
   z-index: 2;
@@ -249,7 +249,7 @@
   padding: 1.1rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .evaluate-extras__title {
@@ -269,7 +269,7 @@
   flex-direction: column;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--color-surface);
   overflow: hidden;
 }
 
@@ -294,7 +294,7 @@
 
 .minimal-editor__tool:hover {
   border-color: var(--color-border);
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .minimal-editor__area {
@@ -327,7 +327,7 @@
 }
 
 .evaluate-meta__external .form-input[readonly] {
-  background: #f4f7fb;
+  background: var(--color-bg);
   color: var(--color-text);
 }
 
@@ -367,7 +367,7 @@
   padding: 1rem 1.1rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .evaluation-comment__panel.is-open {
@@ -410,7 +410,7 @@
   width: min(100%, 520px);
   max-height: min(85vh, 640px);
   overflow: auto;
-  background: #fff;
+  background: var(--color-surface);
   border-radius: var(--radius-md);
   box-shadow: 0 16px 40px rgba(20, 40, 70, 0.2);
 }
@@ -540,7 +540,7 @@
     overflow: hidden;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    background: #fff;
+    background: var(--color-surface);
   }
 
   .evaluate-table__item td {
@@ -689,7 +689,7 @@
 .evaluation-view__sign-line {
   flex: 1;
   min-width: 8rem;
-  border-bottom: 1px solid #111;
+  border-bottom: 1px solid var(--color-text);
 }
 
 .evaluation-view__actions {
@@ -799,20 +799,20 @@
   .evaluation-view__print-brand {
     margin-bottom: 0.75rem;
     padding-bottom: 0.45rem;
-    border-bottom: 1px solid #2e609a;
+    border-bottom: 1px solid var(--color-darkblue);
     text-align: center;
   }
 
   .evaluation-view__print-brand strong {
     display: block;
-    color: #2e609a;
+    color: var(--color-darkblue);
     font-size: 1.1rem;
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
 
   .evaluation-view__print-brand span {
-    color: #111;
+    color: var(--color-text);
     font-size: 0.9rem;
   }
 
@@ -846,12 +846,12 @@
   .evaluate-table td {
     padding: 2px 6px;
     font-size: 12px;
-    color: #111;
+    color: var(--color-text);
   }
 
   .evaluation-view__result td {
     font-size: 13px;
-    color: #111 !important;
+    color: var(--color-text) !important;
     background: transparent !important;
     font-weight: 700;
   }
