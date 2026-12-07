@@ -1,0 +1,172 @@
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-lightblue: #243a52;
+  --color-darkblue: #6fa8e0;
+  --color-brightblue: #6cb4ff;
+  --color-darkblue-hover: #8cc2f0;
+  --color-success: #7ad06a;
+  --color-error: #ff8f8f;
+  --color-error-bg: #3b2025;
+  --color-text: #e6eef8;
+  --color-text-muted: #a7b9cd;
+  --color-border: #33475e;
+  --color-surface: #172230;
+  --color-bg: #0e1723;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.34);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+
+:root[data-theme="dark"] body {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+:root[data-theme="dark"] .app-shell {
+  background: var(--color-bg);
+}
+
+:root[data-theme="dark"] .cabinet-header,
+:root[data-theme="dark"] .cabinet-nav,
+:root[data-theme="dark"] .auth-mobile-header {
+  background: #111d2a;
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+:root[data-theme="dark"] .cabinet-nav__logo,
+:root[data-theme="dark"] .cabinet-nav__school,
+:root[data-theme="dark"] .auth-mobile-header__logo {
+  color: var(--color-text);
+}
+
+:root[data-theme="dark"] .cabinet-nav__badge,
+:root[data-theme="dark"] .cabinet-nav__email {
+  color: var(--color-text-muted);
+}
+
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .card-body,
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .table-wrap,
+:root[data-theme="dark"] .modal,
+:root[data-theme="dark"] .modal__content,
+:root[data-theme="dark"] .modal-card,
+:root[data-theme="dark"] .admin-reset-modal > div,
+:root[data-theme="dark"] .admin-status-filter__menu,
+:root[data-theme="dark"] .status-stats__item,
+:root[data-theme="dark"] .admin-subscriptions__filters,
+:root[data-theme="dark"] .cabinet-chat,
+:root[data-theme="dark"] .cabinet-chat__history,
+:root[data-theme="dark"] .cabinet-chat__bubble {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+:root[data-theme="dark"] .auth-page,
+:root[data-theme="dark"] .auth-shell,
+:root[data-theme="dark"] .login-page,
+:root[data-theme="dark"] .status-page {
+  background: var(--color-bg);
+}
+
+:root[data-theme="dark"] .data-table {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+:root[data-theme="dark"] .data-table th {
+  background: #1c2a3a;
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+:root[data-theme="dark"] .data-table td {
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+:root[data-theme="dark"] .data-table tbody tr {
+  background: var(--color-surface);
+}
+
+:root[data-theme="dark"] .data-table tbody tr:hover {
+  background: #1c2a3a;
+}
+
+:root[data-theme="dark"] .form-input,
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  background: #111d2a;
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+:root[data-theme="dark"] .form-input::placeholder,
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+  color: #7f93aa;
+}
+
+:root[data-theme="dark"] .btn-primary {
+  background: #2e609a;
+  color: #fff;
+}
+
+:root[data-theme="dark"] .btn-primary:hover:not(:disabled) {
+  background: #3b7dbe;
+}
+
+:root[data-theme="dark"] .btn-ghost,
+:root[data-theme="dark"] .btn-outline {
+  background: transparent;
+  border-color: var(--color-border);
+  color: var(--color-darkblue);
+}
+
+:root[data-theme="dark"] .btn-ghost:hover:not(:disabled),
+:root[data-theme="dark"] .btn-outline:hover:not(:disabled) {
+  background: #1c2a3a;
+  color: var(--color-brightblue);
+}
+
+:root[data-theme="dark"] .alert-error {
+  background: var(--color-error-bg);
+  color: #ffc2c2;
+  border-color: #6a2c33;
+}
+
+:root[data-theme="dark"] .alert-success {
+  background: #1f3324;
+  color: #b9f0b1;
+  border-color: #2f5a39;
+}
+
+:root[data-theme="dark"] .cabinet-chat__launcher {
+  background: #2e609a;
+  color: #fff;
+}
+
+:root[data-theme="dark"] .cabinet-chat__header,
+:root[data-theme="dark"] .cabinet-chat__history-head {
+  background: #111d2a;
+  border-color: var(--color-border);
+}
+
+:root[data-theme="dark"] .cabinet-chat__message--user .cabinet-chat__bubble {
+  background: #2e609a;
+  color: #fff;
+}
+
+:root[data-theme="dark"] .cabinet-chat__markdown,
+:root[data-theme="dark"] .cabinet-chat__markdown a {
+  color: var(--color-text);
+}
+
+:root[data-theme="dark"] .cabinet-chat__sources {
+  color: var(--color-text-muted);
+}

@@ -61,8 +61,12 @@ import "./styles/ai-assistant.css";
 import "./styles/admin-ai.css";
 import "./styles/admin-templates.css";
 import "./styles/cabinet-chat.css";
+import "./styles/theme.css";
+import { useEveningTheme } from "./hooks/useEveningTheme";
 
 export default function App() {
+  useEveningTheme();
+
   return (
     <AuthProvider>
       <BrowserRouter>
