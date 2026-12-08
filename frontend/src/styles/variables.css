@@ -1,14 +1,15 @@
 :root {
-  --color-lightblue: var(--color-lightblue);
-  --color-darkblue: var(--color-darkblue);
+  --color-lightblue: #c7d9ed;
+  --color-darkblue: #2e609a;
   --color-brightblue: #52a1ff;
-  --color-darkblue-hover: var(--color-darkblue-hover);
-  --color-success: var(--color-success);
+  --color-darkblue-hover: #1a4474;
+  --color-success: #267712;
+  --color-warning: #9a6700;
   --color-error: #c82d2d;
   --color-error-bg: #fdecec;
-  --color-text: var(--color-text);
-  --color-text-muted: var(--color-text-muted);
-  --color-border: var(--color-border);
+  --color-text: #2c3e50;
+  --color-text-muted: #6b7c93;
+  --color-border: #d4e2f2;
   --color-surface: #ffffff;
   --color-surface-soft: #f7fafe;
   --color-surface-alt: #fbfdff;
