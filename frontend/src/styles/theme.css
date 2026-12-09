@@ -209,3 +209,68 @@
 :root[data-theme="dark"] .school-home__lead {
   color: var(--color-text-muted);
 }
+
+@media print {
+  :root,
+  :root[data-theme="dark"] {
+    color-scheme: light;
+    --color-text: #111111;
+    --color-text-muted: #444444;
+    --color-border: #c8d4e2;
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-soft: #ffffff;
+    --color-surface-alt: #ffffff;
+    --color-surface-blue: #ffffff;
+    --color-darkblue: #1a4474;
+    --color-darkblue-hover: #2e609a;
+    --color-brightblue: #2e609a;
+    --color-lightblue: #eef4fb;
+    --color-success: #267712;
+    --color-warning: #9a6700;
+    --color-error: #b42318;
+    --color-success-bg: #ffffff;
+    --color-warning-bg: #ffffff;
+    --color-error-bg: #ffffff;
+    --color-error-bg-soft: #ffffff;
+  }
+
+  body,
+  .app-shell,
+  .cabinet-main,
+  .card,
+  .card-body,
+  .table-wrap,
+  .data-table,
+  .data-table th,
+  .data-table td,
+  .evaluation-view,
+  .evaluation-view__sheet,
+  .project-teacher,
+  .dossier {
+    background: #ffffff !important;
+    color: #111111 !important;
+    box-shadow: none !important;
+  }
+
+  .data-table th {
+    background: #f1f5fa !important;
+    color: #111111 !important;
+  }
+
+  .data-table td {
+    border-color: #d8e1ec !important;
+  }
+
+  a {
+    color: #1a4474 !important;
+  }
+
+  .impersonation-banner,
+  .cabinet-header,
+  .cabinet-nav,
+  .site-footer,
+  .print-hide {
+    display: none !important;
+  }
+}
