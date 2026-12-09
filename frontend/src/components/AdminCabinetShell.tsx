@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { api, schoolLandingPath } from "../api/client";
 import { useAuth } from "../context/AuthContext";
+import { ThemeToggle } from "./ThemeToggle";
 
 const ADMIN_MENU = [
   { label: "Главная", to: "/admin/cabinet", enabled: true },
@@ -137,6 +138,7 @@ export function AdminCabinetShell() {
 
             <div className="cabinet-nav__user">
               <span className="cabinet-nav__email">{user.email}</span>
+              <ThemeToggle />
               <button
                 className="btn btn-ghost"
                 type="button"

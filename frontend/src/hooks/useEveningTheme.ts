@@ -3,13 +3,18 @@ import { applyEveningTheme } from "../theme/evening";
 
 export function useEveningTheme(): void {
   useEffect(() => {
-    applyEveningTheme();
-    const timer = window.setInterval(() => applyEveningTheme(), 60_000);
-    const onVisibility = () => applyEveningTheme();
-    document.addEventListener("visibilitychange", onVisibility);
+    const apply = () => applyEveningTheme();
+    apply();
+    const timer = window.setInterval(apply, 60_000);
+    const onThemeChange = () => apply();
+    window.addEventListener("tallam-theme-change", onThemeChange);
+    window.addEventListener("storage", onThemeChange);
+    document.addEventListener("visibilitychange", onThemeChange);
     return () => {
       window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("tallam-theme-change", onThemeChange);
+      window.removeEventListener("storage", onThemeChange);
+      document.removeEventListener("visibilitychange", onThemeChange);
     };
   }, []);
 }
