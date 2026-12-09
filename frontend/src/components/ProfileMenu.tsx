@@ -1,0 +1,73 @@
+import { useEffect, useRef, useState } from "react";
+import { ThemeToggle } from "./ThemeToggle";
+
+interface ProfileMenuProps {
+  name: string;
+  email: string;
+  onLogout: () => void;
+}
+
+export function ProfileMenu({ name, email, onLogout }: ProfileMenuProps) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const initial = (name || email).trim().charAt(0).toUpperCase() || "?";
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div className="profile-menu" ref={rootRef}>
+      <button
+        className="profile-menu__trigger"
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="Меню аккаунта"
+        onClick={() => setOpen((current) => !current)}
+      >
+        {initial}
+      </button>
+
+      {open ? (
+        <div className="profile-menu__panel" role="menu">
+          <div className="profile-menu__header">
+            <span className="profile-menu__avatar">{initial}</span>
+            <div className="profile-menu__identity">
+              <strong>{name}</strong>
+              <span>{email}</span>
+            </div>
+          </div>
+          <div className="profile-menu__row">
+            <ThemeToggle />
+          </div>
+          <button
+            className="profile-menu__logout"
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              onLogout();
+            }}
+          >
+            Выйти
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}

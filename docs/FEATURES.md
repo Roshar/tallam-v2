@@ -553,6 +553,6 @@
 `🚧` · введено 07.12.2026, DeepSeek Harness (ветка `feature/ai-assistant`)
 
 - **Что:** с 18:00 до 07:00 локального времени интерфейс автоматически переключается на тёмную тему; днём возвращается светлая. В шапке кабинетов школы, админки и бухгалтерии есть селектор «Тема»: Авто / Светлая / Тёмная. Ручной выбор сохраняется в `localStorage`; «Авто» возвращает расписание 18:00-07:00. Тема ставится атрибутом `data-theme` на `<html>`, проверяется при загрузке, раз в минуту и при возврате на вкладку.
-- **Где:** `frontend/src/theme/evening.ts`, `frontend/src/hooks/useEveningTheme.ts`, `frontend/src/components/ThemeToggle.tsx`, `frontend/src/main.tsx`, `frontend/src/App.tsx`; селектор в `SchoolCabinetLayout`, `AdminCabinetShell`, `AccountantStatusPage`; стили `frontend/src/styles/theme.css` (переменные, переключатель, печать).
+- **Где:** `frontend/src/theme/evening.ts`, `frontend/src/hooks/useEveningTheme.ts`, `frontend/src/components/ThemeToggle.tsx`, `frontend/src/components/ProfileMenu.tsx`, `frontend/src/main.tsx`, `frontend/src/App.tsx`; кружок аккаунта с меню «Тема/Выйти» в `SchoolCabinetLayout`, `AdminCabinetShell`, `AccountantStatusPage`; стили `frontend/src/styles/theme.css` (переменные, переключатель, меню, печать).
 - **Проверка:** в 18:00-07:00 открыть кабинет - фон тёмный, текст светлый; в дневное время - светлая тема. Время берётся из локальных часов браузера.
 - **Ограничения:** базовая версия; часть страниц с жёстко заданными светлыми фонами может остаться светлой, такие места добираем по скриншотам. Печать принудительно светлая.

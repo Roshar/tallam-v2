@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { api } from "../api/client";
-import { ThemeToggle } from "../components/ThemeToggle";
+import { ProfileMenu } from "../components/ProfileMenu";
 import { useAuth } from "../context/AuthContext";
 
 interface RenewalItem {
@@ -332,10 +332,11 @@ export function AccountantStatusPage() {
           <p>Школы с подтверждённой оплатой. В файле договор и акт.</p>
         </div>
         <div className="status-page__header-actions">
-          <ThemeToggle />
-          <button className="btn btn-ghost" type="button" onClick={() => void logout()}>
-            Выйти
-          </button>
+          <ProfileMenu
+            name="Бухгалтер"
+            email={user?.email ?? "accountant"}
+            onLogout={() => void logout()}
+          />
         </div>
       </header>
 

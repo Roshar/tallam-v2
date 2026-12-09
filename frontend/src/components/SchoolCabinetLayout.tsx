@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { api } from "../api/client";
 import { useAuth } from "../context/AuthContext";
-import { ThemeToggle } from "./ThemeToggle";
+import { ProfileMenu } from "./ProfileMenu";
 import { useSchool } from "../context/SchoolContext";
 import { isAiAssistantEnabled } from "../config/aiAssistant";
 import { CabinetChat } from "./CabinetChat";
@@ -152,10 +152,11 @@ export function SchoolCabinetLayout({
             </div>
             <div className="cabinet-nav__user">
               <span className="cabinet-nav__email">{userEmail}</span>
-              <ThemeToggle />
-              <button className="btn btn-ghost" type="button" onClick={onLogout}>
-                Выйти
-              </button>
+              <ProfileMenu
+                name={profile?.schoolName ?? userEmail}
+                email={userEmail}
+                onLogout={onLogout}
+              />
             </div>
           </div>
         </nav>

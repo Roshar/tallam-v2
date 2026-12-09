@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { api, schoolLandingPath } from "../api/client";
 import { useAuth } from "../context/AuthContext";
-import { ThemeToggle } from "./ThemeToggle";
+import { ProfileMenu } from "./ProfileMenu";
 
 const ADMIN_MENU = [
   { label: "Главная", to: "/admin/cabinet", enabled: true },
@@ -138,7 +138,11 @@ export function AdminCabinetShell() {
 
             <div className="cabinet-nav__user">
               <span className="cabinet-nav__email">{user.email}</span>
-              <ThemeToggle />
+              <ProfileMenu
+                name="Администратор"
+                email={user.email}
+                onLogout={() => void logout()}
+              />
               <button
                 className="btn btn-ghost"
                 type="button"
@@ -146,13 +150,6 @@ export function AdminCabinetShell() {
                 onClick={() => void openAccountantCabinet()}
               >
                 {accountantLoading ? "Вход..." : "Войти как бухгалтер"}
-              </button>
-              <button
-                className="btn btn-ghost"
-                type="button"
-                onClick={() => void logout()}
-              >
-                Выйти
               </button>
             </div>
           </div>
