@@ -7,6 +7,26 @@ import { TeachersTable } from "../../components/TeachersTable";
 import { useSchool } from "../../context/SchoolContext";
 import type { TeacherListItem, WorkersPageLimit } from "../../types/school";
 
+function UploadIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 16V4" />
+      <path d="m8 8 4-4 4 4" />
+      <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+    </svg>
+  );
+}
+
+function DownloadIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 4v12" />
+      <path d="m8 12 4 4 4-4" />
+      <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+    </svg>
+  );
+}
+
 export function WorkersPage() {
   const { profile } = useSchool();
   const [teachers, setTeachers] = useState<TeacherListItem[]>([]);
@@ -75,29 +95,36 @@ export function WorkersPage() {
               </div>
             </div>
 
-            <button
-              type="button"
-              className="excel-export-btn"
-              onClick={() => void handleExport()}
-              disabled={exporting || loading}
-            >
-              <span className="excel-export-btn__icon">XLS</span>
-              <span>
-                {exporting
-                  ? "Формирование..."
-                  : "Сформировать банк данных педагогов"}
-              </span>
-            </button>
+            <div className="workers-header__actions">
+              <button
+                type="button"
+                className="excel-import-btn"
+                onClick={() => setImportOpen(true)}
+              >
+                <span className="excel-import-btn__icon">
+                  <UploadIcon />
+                </span>
+                <span>Импорт из Excel</span>
+              </button>
+              <button
+                type="button"
+                className="excel-export-btn"
+                onClick={() => void handleExport()}
+                disabled={exporting || loading}
+              >
+                <span className="excel-export-btn__icon">
+                  <DownloadIcon />
+                </span>
+                <span>
+                  {exporting
+                    ? "Формирование..."
+                    : "Сформировать банк данных педагогов"}
+                </span>
+              </button>
+            </div>
           </div>
 
           <div className="workers-toolbar">
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={() => setImportOpen(true)}
-            >
-              Импорт из Excel
-            </button>
             <button
               type="button"
               className="btn btn-primary"

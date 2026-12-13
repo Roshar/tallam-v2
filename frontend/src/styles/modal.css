@@ -283,3 +283,52 @@
     white-space: nowrap;
   }
 }
+
+.workers-header__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.excel-import-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-darkblue);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-darkblue);
+  font-weight: 600;
+  text-align: left;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.excel-import-btn:hover:not(:disabled) {
+  background: var(--color-surface-blue);
+  box-shadow: var(--shadow-sm);
+}
+
+.excel-import-btn__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-darkblue);
+  color: #fff;
+}
+
+.excel-import-btn__icon svg,
+.excel-export-btn__icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
