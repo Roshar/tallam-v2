@@ -65,6 +65,7 @@ import {
 import {
   countAdminUnreadConversations,
   getAdminSupportThread,
+  getSupportAttachment,
   listAdminSupportConversations,
   postAdminSupportMessage,
 } from "../services/school-feedback.service.js";
@@ -1119,5 +1120,29 @@ export async function recoveryMarkDone(req: Request, res: Response) {
     }
     console.error("Admin recovery mark done error:", error);
     return res.status(500).json({ error: "Не удалось обновить обращение" });
+  }
+}
+
+
+export async function adminDownloadFeedbackAttachment(req: Request, res: Response) {
+  const attachmentId = Number(req.params.attachmentId);
+  if (!Number.isInteger(attachmentId) || attachmentId <= 0) {
+    return res.status(400).json({ error: "Некорректное вложение" });
+  }
+  try {
+    const attachment = await getSupportAttachment(attachmentId);
+    if (!attachment) {
+      return res.status(404).json({ error: "Вложение не найдено" });
+    }
+    res.setHeader("Content-Type", attachment.mimeType);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader(
+      "Content-Disposition",
+      "inline; filename*=UTF-8''" + encodeURIComponent(attachment.originalName),
+    );
+    return res.sendFile(attachment.filePath);
+  } catch (error) {
+    console.error("Admin feedback attachment error:", error);
+    return res.status(500).json({ error: "Не удалось открыть вложение" });
   }
 }

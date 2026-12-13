@@ -8,6 +8,7 @@ const POLL_MS = 10_000;
 export function SchoolFeedbackPage() {
   const [thread, setThread] = useState<SupportThread | null>(null);
   const [draft, setDraft] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -46,9 +47,13 @@ export function SchoolFeedbackPage() {
     setFormError("");
     setSending(true);
     try {
-      const data = await api.sendSchoolFeedback({ message: draft.trim() });
+      const data = await api.sendSchoolFeedback({
+        message: draft.trim(),
+        files,
+      });
       setThread(data);
       setDraft("");
+      setFiles([]);
       window.dispatchEvent(new Event("school-feedback-updated"));
     } catch (err) {
       setFormError(
@@ -82,6 +87,9 @@ export function SchoolFeedbackPage() {
             error={formError}
             onChange={setDraft}
             onSubmit={() => void handleSubmit()}
+            allowAttachments
+            files={files}
+            onFilesChange={setFiles}
           />
         )}
       </div>

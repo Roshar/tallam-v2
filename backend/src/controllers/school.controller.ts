@@ -37,6 +37,7 @@ import {
 import {
   countSchoolUnread,
   getSchoolSupportThread,
+  getSupportAttachment,
   postSchoolSupportMessage,
 } from "../services/school-feedback.service.js";
 import { getSchoolSubscriptionOverview } from "../services/school-subscription.service.js";
@@ -164,6 +165,7 @@ export async function sendSchoolFeedback(req: Request, res: Response) {
       schoolId,
       actorEmail: req.session.user!.email,
       message: String(body.message ?? ""),
+      attachments: (req.files as Express.Multer.File[] | undefined) ?? [],
     });
     return res.json(thread);
   } catch (error) {
@@ -967,5 +969,33 @@ export async function saveSchoolContractDataHandler(req: Request, res: Response)
     }
     console.error("School contract data save error:", error);
     return res.status(500).json({ error: "Не удалось сохранить данные для договора" });
+  }
+}
+
+
+export async function downloadFeedbackAttachment(req: Request, res: Response) {
+  const schoolId = getSchoolId(req);
+  if (!schoolId) {
+    return res.status(403).json({ error: "Доступ только для школы" });
+  }
+  const attachmentId = Number(req.params.attachmentId);
+  if (!Number.isInteger(attachmentId) || attachmentId <= 0) {
+    return res.status(400).json({ error: "Некорректное вложение" });
+  }
+  try {
+    const attachment = await getSupportAttachment(attachmentId, schoolId);
+    if (!attachment) {
+      return res.status(404).json({ error: "Вложение не найдено" });
+    }
+    res.setHeader("Content-Type", attachment.mimeType);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader(
+      "Content-Disposition",
+      "inline; filename*=UTF-8''" + encodeURIComponent(attachment.originalName),
+    );
+    return res.sendFile(attachment.filePath);
+  } catch (error) {
+    console.error("Feedback attachment error:", error);
+    return res.status(500).json({ error: "Не удалось открыть вложение" });
   }
 }

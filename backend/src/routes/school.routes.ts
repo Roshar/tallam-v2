@@ -21,6 +21,13 @@ const importUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
 });
+const feedbackUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 3 },
+  fileFilter: (_req, file, callback) => {
+    callback(null, ["image/png", "image/jpeg", "image/webp"].includes(file.mimetype));
+  },
+});
 
 router.use(requireAuth, requireRole("school"), requireSchoolSession);
 
@@ -172,8 +179,13 @@ router.get(
 );
 router.get("/feedback/unread", schoolController.schoolFeedbackUnread);
 router.get("/feedback", schoolController.schoolFeedbackThread);
+router.get(
+  "/feedback/attachments/:attachmentId",
+  schoolController.downloadFeedbackAttachment,
+);
 router.post(
   "/feedback",
+  feedbackUpload.array("attachments", 3),
   auditHttpAction({
     category: "cabinet",
     action: "cabinet.feedback_submit",

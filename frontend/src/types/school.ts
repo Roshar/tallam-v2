@@ -35,6 +35,13 @@ export interface SchoolDashboard {
 
 export type SupportAuthorRole = "school" | "admin";
 
+export interface SupportAttachment {
+  id: number;
+  originalName: string;
+  mimeType: string;
+  size: number;
+}
+
 export interface SupportMessage {
   id: number;
   schoolId: number;
@@ -42,6 +49,7 @@ export interface SupportMessage {
   authorEmail: string;
   message: string;
   createdAt: string;
+  attachments: SupportAttachment[];
 }
 
 export interface SupportThread {

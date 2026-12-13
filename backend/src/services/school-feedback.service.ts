@@ -1,7 +1,36 @@
+import { randomUUID } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import type { ResultSetHeader } from "mysql2";
 import { query } from "../db/pool.js";
 import { getSchoolName } from "./auth.service.js";
 
 const MESSAGE_MAX = 4_000;
+const ATTACHMENT_MAX = 5 * 1024 * 1024;
+const ATTACHMENT_TYPES: Record<string, string> = {
+  "image/png": ".png",
+  "image/jpeg": ".jpg",
+  "image/webp": ".webp",
+};
+const ATTACHMENTS_DIR = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../data/feedback-attachments",
+);
+
+export interface SupportAttachment {
+  id: number;
+  originalName: string;
+  mimeType: string;
+  size: number;
+}
+
+export interface UploadedAttachment {
+  buffer: Buffer;
+  originalname: string;
+  mimetype: string;
+  size: number;
+}
 
 export type SupportAuthorRole = "school" | "admin";
 
@@ -12,6 +41,7 @@ export interface SupportMessage {
   authorEmail: string;
   message: string;
   createdAt: string;
+  attachments: SupportAttachment[];
 }
 
 export interface SupportThread {
@@ -59,6 +89,21 @@ async function initializeSchema(): Promise<void> {
       KEY idx_support_created (created_at),
       KEY idx_support_unread_admin (unread_for_admin),
       KEY idx_support_unread_school (unread_for_school)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+  await query(`
+    CREATE TABLE IF NOT EXISTS school_support_attachments (
+      id bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+      message_id bigint(20) UNSIGNED NOT NULL,
+      school_id bigint(20) UNSIGNED NOT NULL,
+      stored_name varchar(255) NOT NULL,
+      original_name varchar(255) NOT NULL,
+      mime_type varchar(100) NOT NULL,
+      size int(10) UNSIGNED NOT NULL,
+      created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      KEY idx_support_attachment_message (message_id),
+      KEY idx_support_attachment_school (school_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
   await migrateLegacyFeedback();
@@ -129,6 +174,7 @@ function mapMessage(row: {
     authorEmail: row.author_email,
     message: row.message,
     createdAt: toIso(row.created_at),
+    attachments: [],
   };
 }
 
@@ -149,7 +195,85 @@ async function listMessages(schoolId: number): Promise<SupportMessage[]> {
      ORDER BY id ASC`,
     [schoolId],
   );
-  return rows.map(mapMessage);
+  const messages = rows.map(mapMessage);
+  if (messages.length === 0) return messages;
+  const ids = messages.map((message) => message.id);
+  const attachments = await query<
+    Array<{
+      id: number;
+      message_id: number;
+      original_name: string;
+      mime_type: string;
+      size: number;
+    }>
+  >(
+    `SELECT id, message_id, original_name, mime_type, size
+     FROM school_support_attachments
+     WHERE message_id IN (${ids.map(() => "?").join(",")})
+     ORDER BY id ASC`,
+    ids,
+  );
+  const byMessage = new Map<number, SupportAttachment[]>();
+  attachments.forEach((row) => {
+    const list = byMessage.get(Number(row.message_id)) ?? [];
+    list.push({
+      id: Number(row.id),
+      originalName: row.original_name,
+      mimeType: row.mime_type,
+      size: Number(row.size),
+    });
+    byMessage.set(Number(row.message_id), list);
+  });
+  messages.forEach((message) => {
+    message.attachments = byMessage.get(message.id) ?? [];
+  });
+  return messages;
+}
+
+async function saveAttachments(
+  messageId: number,
+  schoolId: number,
+  files: UploadedAttachment[] | undefined,
+): Promise<void> {
+  if (!files?.length) return;
+  await fs.promises.mkdir(ATTACHMENTS_DIR, { recursive: true });
+  for (const file of files) {
+    const extension = ATTACHMENT_TYPES[file.mimetype];
+    if (!extension || file.size > ATTACHMENT_MAX) {
+      throw new Error("Можно приложить только PNG, JPEG или WebP до 5 МБ");
+    }
+    const storedName = `${randomUUID()}${extension}`;
+    await fs.promises.writeFile(path.join(ATTACHMENTS_DIR, storedName), file.buffer);
+    await query(
+      `INSERT INTO school_support_attachments
+         (message_id, school_id, stored_name, original_name, mime_type, size)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [messageId, schoolId, storedName, file.originalname.slice(0, 255), file.mimetype, file.size],
+    );
+  }
+}
+
+export async function getSupportAttachment(
+  attachmentId: number,
+  schoolId?: number,
+): Promise<{ filePath: string; originalName: string; mimeType: string } | null> {
+  await ensureSchoolFeedbackSchema();
+  const rows = await query<Array<{
+    stored_name: string;
+    original_name: string;
+    mime_type: string;
+    school_id: number;
+  }>>(
+    `SELECT stored_name, original_name, mime_type, school_id
+     FROM school_support_attachments WHERE id = ? LIMIT 1`,
+    [attachmentId],
+  );
+  const row = rows[0];
+  if (!row) return null;
+  if (schoolId && Number(row.school_id) !== schoolId) return null;
+  const filePath = path.join(ATTACHMENTS_DIR, row.stored_name);
+  if (!fs.existsSync(filePath)) return null;
+  return { filePath, originalName: row.original_name, mimeType: row.mime_type };
 }
 
 async function insertMessage(input: {
@@ -157,8 +281,8 @@ async function insertMessage(input: {
   authorRole: SupportAuthorRole;
   authorEmail: string;
   message: string;
-}): Promise<void> {
-  await query(
+}): Promise<number> {
+  const result = await query<ResultSetHeader>(
     `INSERT INTO school_support_messages
       (school_id, author_role, author_email, message, unread_for_admin, unread_for_school)
      VALUES (?, ?, ?, ?, ?, ?)`,
@@ -171,6 +295,7 @@ async function insertMessage(input: {
       input.authorRole === "admin" ? 1 : 0,
     ],
   );
+  return Number(result.insertId);
 }
 
 export async function getSchoolSupportThread(
@@ -198,15 +323,17 @@ export async function postSchoolSupportMessage(input: {
   schoolId: number;
   actorEmail: string;
   message: string;
+  attachments?: UploadedAttachment[];
 }): Promise<SupportThread> {
   const message = normalizeMessage(input.message);
   await ensureSchoolFeedbackSchema();
-  await insertMessage({
+  const messageId = await insertMessage({
     schoolId: input.schoolId,
     authorRole: "school",
     authorEmail: input.actorEmail,
     message,
   });
+  await saveAttachments(messageId, input.schoolId, input.attachments);
   return getSchoolSupportThread(input.schoolId);
 }
 

@@ -164,6 +164,10 @@ router.get(
 );
 router.get("/feedback/unread-count", adminController.adminFeedbackUnread);
 router.get("/feedback", adminController.adminFeedbackList);
+router.get(
+  "/feedback/attachments/:attachmentId",
+  adminController.adminDownloadFeedbackAttachment,
+);
 router.get("/feedback/:schoolId", adminController.adminFeedbackThread);
 router.post(
   "/feedback/:schoolId",

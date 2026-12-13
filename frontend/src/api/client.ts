@@ -696,11 +696,11 @@ export const api = {
     return request<SupportThread>("/api/school/feedback");
   },
 
-  sendSchoolFeedback(payload: { message: string }) {
-    return request<SupportThread>("/api/school/feedback", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
+  sendSchoolFeedback(payload: { message: string; files?: File[] }) {
+    const body = new FormData();
+    body.append("message", payload.message);
+    (payload.files ?? []).forEach((file) => body.append("attachments", file));
+    return requestForm<SupportThread>("/api/school/feedback", body);
   },
 
   aiAssistantChat(payload: {

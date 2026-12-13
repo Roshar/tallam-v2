@@ -569,3 +569,15 @@
 - **Где:** `frontend/src/components/TeacherImportModal.tsx`, кнопка в `frontend/src/pages/school/WorkersPage.tsx`; API `frontend/src/api/client.ts`; backend `backend/src/controllers/teacher-import.controller.ts`, `backend/src/services/teacher-import.service.ts`, маршруты `/api/school/workers/import/template`, `/api/school/workers/import/validate`, `/api/school/workers/import`.
 - **Проверка:** открыть «Базу работников», нажать «Импорт из Excel», скачать шаблон, заполнить одну строку и проверить. При ошибке импорт заблокирован, при успехе - зелёное сообщение и кнопка «Импортировать». Дубли по СНИЛС или ФИО + дата рождения отклоняются.
 - **Ограничения:** импорт только добавляет новых работников; не обновляет и не удаляет существующих. Один проект на файл. Справочники должностей, образования, категорий и предметов - на листе «Справочники» шаблона.
+
+---
+
+## 21. Скриншоты в отзывах
+
+### 21.1 Вложения в переписке школы и администрации
+`🚧` · введено 13.12.2026, DeepSeek Harness (ветка `feature/ai-assistant`)
+
+- **Что:** в разделе «Отзывы и пожелания» школа может приложить к сообщению до 3 скриншотов. Форматы PNG, JPEG, WebP, каждый файл до 5 МБ. Вложения видны в переписке школы и в админском треде; открываются по клику. Ссылки приватные: школа видит только свои файлы, администратор - все.
+- **Где:** `frontend/src/components/SupportChat.tsx`, `frontend/src/pages/school/SchoolFeedbackPage.tsx`, `frontend/src/api/client.ts`; backend `backend/src/services/school-feedback.service.ts`, `backend/src/controllers/school.controller.ts`, `backend/src/controllers/admin.controller.ts`, маршруты `/api/school/feedback/attachments/:id` и `/api/admin/feedback/attachments/:id`; таблица `school_support_attachments`; файлы в `backend/data/feedback-attachments/`.
+- **Проверка:** открыть «Отзывы и пожелания», приложить 1-3 скриншота и отправить. В сообщении появятся ссылки на файлы; администратор увидит их в треде и сможет открыть. Файл больше 5 МБ или неверного типа не принимается.
+- **Ограничения:** только изображения; максимум 3 файла на сообщение; PDF и архивы не поддерживаются; файлы хранятся на сервере и не удаляются автоматически.
