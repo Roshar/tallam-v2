@@ -154,6 +154,11 @@ export const AUDIT_ACTIONS = [
   },
   {
     category: "teachers",
+    action: "teacher.import",
+    label: "Импорт работников из Excel",
+  },
+  {
+    category: "teachers",
     action: "teacher.project_add",
     label: "Добавление работника в проект",
   },

@@ -44,6 +44,10 @@ function detailLabel(key: string): string {
     columns: "Колонок",
     rows: "Строк",
     preset: "Готовый список",
+    fileName: "Файл",
+    imported: "Импортировано",
+    total: "Строк в файле",
+    valid: "Строк прошло проверку",
   };
   return labels[key] ?? key;
 }

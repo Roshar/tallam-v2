@@ -59,12 +59,24 @@ export async function importTeachers(req: Request, res: Response) {
 
   try {
     const result = await importTeacherFile(schoolId, req.file.buffer, projectId);
+    res.locals.auditDetails = {
+      projectId,
+      fileName: req.file.originalname,
+      imported: result.imported,
+      total: result.validation.total,
+      valid: result.validation.valid,
+    };
     return res.status(201).json(result);
   } catch (error) {
     const errors =
       error && typeof error === "object" && "errors" in error
         ? (error as { errors: unknown }).errors
         : undefined;
+    res.locals.auditDetails = {
+      projectId,
+      fileName: req.file.originalname,
+      error: "Импорт не выполнен",
+    };
     if (errors) {
       return res.status(400).json({
         error: "Файл не прошёл проверку. Исправьте ошибки и попробуйте снова.",
