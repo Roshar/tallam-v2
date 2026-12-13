@@ -1087,6 +1087,33 @@ export const api = {
     return request<WorkerFormOptions>("/api/school/workers/form-options");
   },
 
+  downloadWorkerImportTemplate() {
+    return downloadFile(
+      "/api/school/workers/import/template",
+      "Шаблон_импорта_работников.xlsx",
+    );
+  },
+
+  validateWorkerImport(file: File, projectId: number) {
+    const body = new FormData();
+    body.append("file", file);
+    body.append("projectId", String(projectId));
+    return requestForm<import("../types/school").ImportValidation>(
+      "/api/school/workers/import/validate",
+      body,
+    );
+  },
+
+  importWorkerFile(file: File, projectId: number) {
+    const body = new FormData();
+    body.append("file", file);
+    body.append("projectId", String(projectId));
+    return requestForm<{
+      imported: number;
+      validation: import("../types/school").ImportValidation;
+    }>("/api/school/workers/import", body);
+  },
+
   createSchoolWorker(payload: CreateTeacherPayload) {
     return request<{ teacher: import("../types/school").TeacherListItem }>(
       "/api/school/workers",

@@ -346,3 +346,27 @@ export interface SchoolContractData {
   amount: number | null;
   paidOn: string | null;
 }
+
+
+export interface ImportRowError {
+  row: number;
+  field?: string;
+  message: string;
+}
+
+export interface ImportPreviewRow {
+  row: number;
+  fio: string;
+  birthday: string;
+  position: string;
+  education: string;
+  disciplines: string;
+}
+
+export interface ImportValidation {
+  ok: boolean;
+  total: number;
+  valid: number;
+  errors: ImportRowError[];
+  preview: ImportPreviewRow[];
+}

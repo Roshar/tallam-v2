@@ -401,3 +401,37 @@
 .profile-menu__logout:hover {
   background: var(--color-error-bg);
 }
+
+.import-modal {
+  width: min(100%, 640px);
+}
+
+.import-modal__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.import-modal__errors {
+  margin: 0.6rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.import-modal__preview h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+.import-modal__preview ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.import-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}

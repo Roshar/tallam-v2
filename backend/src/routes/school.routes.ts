@@ -1,6 +1,8 @@
 import { Router } from "express";
+import multer from "multer";
 import * as schoolController from "../controllers/school.controller.js";
 import * as aiAssistantController from "../controllers/ai-assistant.controller.js";
+import * as teacherImportController from "../controllers/teacher-import.controller.js";
 import * as analyticsController from "../controllers/analytics.controller.js";
 import * as teacherDeleteController from "../controllers/teacher-delete.controller.js";
 import * as selectionController from "../controllers/selection.controller.js";
@@ -15,6 +17,10 @@ import {
 import { auditHttpAction } from "../services/audit-log.service.js";
 
 const router = Router();
+const importUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
 
 router.use(requireAuth, requireRole("school"), requireSchoolSession);
 
@@ -193,6 +199,21 @@ router.post(
     entityType: "teacher",
   }),
   schoolController.createWorker,
+);
+router.get(
+  "/workers/import/template",
+  teacherImportController.importTemplate,
+);
+router.post(
+  "/workers/import/validate",
+  importUpload.single("file"),
+  teacherImportController.validateImport,
+);
+router.post(
+  "/workers/import",
+  auditHttpAction({ category: "teachers", action: "teacher.import" }),
+  importUpload.single("file"),
+  teacherImportController.importTeachers,
 );
 router.get(
   "/workers/:teacherId",

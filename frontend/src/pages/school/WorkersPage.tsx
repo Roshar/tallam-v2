@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../api/client";
 import { TeacherFormModal } from "../../components/TeacherFormModal";
+import { TeacherImportModal } from "../../components/TeacherImportModal";
 import { TablePagination } from "../../components/TablePagination";
 import { TeachersTable } from "../../components/TeachersTable";
 import { useSchool } from "../../context/SchoolContext";
@@ -16,6 +17,7 @@ export function WorkersPage() {
   const [error, setError] = useState("");
   const [exporting, setExporting] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   const loadTeachers = useCallback(async () => {
     setLoading(true);
@@ -91,6 +93,13 @@ export function WorkersPage() {
           <div className="workers-toolbar">
             <button
               type="button"
+              className="btn btn-ghost"
+              onClick={() => setImportOpen(true)}
+            >
+              Импорт из Excel
+            </button>
+            <button
+              type="button"
               className="btn btn-primary"
               onClick={() => setModalOpen(true)}
             >
@@ -130,6 +139,15 @@ export function WorkersPage() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         onSuccess={() => void loadTeachers()}
+      />
+
+      <TeacherImportModal
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        onImported={() => {
+          setImportOpen(false);
+          void loadTeachers();
+        }}
       />
     </>
   );
