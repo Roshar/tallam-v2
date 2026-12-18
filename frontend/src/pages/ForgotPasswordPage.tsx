@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client";
 
 export function ForgotPasswordPage() {
+  const [mode, setMode] = useState<"email" | "admin">("email");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [captchaId, setCaptchaId] = useState("");
@@ -41,16 +42,24 @@ export function ForgotPasswordPage() {
     setSubmitting(true);
 
     try {
-      const result = await api.forgotPassword({
-        email: email.trim(),
-        phone: phone.trim(),
-        captchaId,
-        captchaAnswer,
-        website,
-      });
+      const result =
+        mode === "email"
+          ? await api.requestPasswordResetEmail({
+              email: email.trim(),
+              captchaId,
+              captchaAnswer,
+              website,
+            })
+          : await api.forgotPassword({
+              email: email.trim(),
+              phone: phone.trim(),
+              captchaId,
+              captchaAnswer,
+              website,
+            });
       setMessage(result.message);
       setEmail("");
-      setPhone("");
+      if (mode === "admin") setPhone("");
       setCaptchaAnswer("");
       await loadCaptcha();
     } catch (err) {
@@ -78,9 +87,34 @@ export function ForgotPasswordPage() {
 
         <div className="auth-card">
           <h2 className="auth-card__title">Забыли пароль?</h2>
+          <div className="auth-forgot-tabs">
+            <button
+              type="button"
+              className={mode === "email" ? "active" : ""}
+              onClick={() => {
+                setMode("email");
+                setError("");
+                setMessage("");
+              }}
+            >
+              Ссылка на почту
+            </button>
+            <button
+              type="button"
+              className={mode === "admin" ? "active" : ""}
+              onClick={() => {
+                setMode("admin");
+                setError("");
+                setMessage("");
+              }}
+            >
+              Помощь администратора
+            </button>
+          </div>
           <p className="auth-card__subtitle">
-            Укажите email кабинета и телефон для связи. Сотрудник портала
-            свяжется с вами и поможет восстановить доступ.
+            {mode === "email"
+              ? "Укажите email кабинета - на него придёт одноразовая ссылка для смены пароля."
+              : "Укажите email кабинета и телефон для связи. Сотрудник портала свяжется с вами и поможет восстановить доступ."}
           </p>
 
           <form onSubmit={handleSubmit}>
@@ -104,22 +138,24 @@ export function ForgotPasswordPage() {
               />
             </div>
 
-            <div className="form-group">
-              <label className="form-label" htmlFor="phone">
-                Телефон для связи
-              </label>
-              <input
-                id="phone"
-                className="form-input"
-                type="tel"
-                name="phone"
-                placeholder="+7 900 000-00-00"
-                value={phone}
-                onChange={(event) => setPhone(event.target.value)}
-                autoComplete="tel"
-                required
-              />
-            </div>
+            {mode === "admin" ? (
+              <div className="form-group">
+                <label className="form-label" htmlFor="phone">
+                  Телефон для связи
+                </label>
+                <input
+                  id="phone"
+                  className="form-input"
+                  type="tel"
+                  name="phone"
+                  placeholder="+7 900 000-00-00"
+                  value={phone}
+                  onChange={(event) => setPhone(event.target.value)}
+                  autoComplete="tel"
+                  required
+                />
+              </div>
+            ) : null}
 
             <div className="auth-honeypot" aria-hidden="true">
               <input
@@ -172,7 +208,11 @@ export function ForgotPasswordPage() {
             </div>
 
             <button className="btn btn-primary" type="submit" disabled={submitting}>
-              {submitting ? "Отправка..." : "Отправить обращение"}
+              {submitting
+                ? "Отправка..."
+                : mode === "email"
+                  ? "Отправить ссылку"
+                  : "Отправить обращение"}
             </button>
           </form>
 

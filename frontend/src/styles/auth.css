@@ -233,3 +233,31 @@
     min-height: 3rem;
   }
 }
+
+.auth-forgot-tabs {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+  padding: 0.25rem;
+  border-radius: 10px;
+  background: var(--color-surface-soft);
+}
+
+.auth-forgot-tabs button {
+  flex: 1;
+  padding: 0.5rem 0.6rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-forgot-tabs button.active {
+  background: var(--color-surface);
+  color: var(--color-darkblue);
+  box-shadow: var(--shadow-sm);
+}

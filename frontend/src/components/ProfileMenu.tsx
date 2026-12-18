@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { ThemeToggle } from "./ThemeToggle";
 
 interface ProfileMenuProps {
   name: string;
   email: string;
   onLogout: () => void;
+  passwordHref?: string;
 }
 
-export function ProfileMenu({ name, email, onLogout }: ProfileMenuProps) {
+export function ProfileMenu({ name, email, onLogout, passwordHref }: ProfileMenuProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const initial = (name || email).trim().charAt(0).toUpperCase() || "?";
@@ -52,6 +54,16 @@ export function ProfileMenu({ name, email, onLogout }: ProfileMenuProps) {
               <span>{email}</span>
             </div>
           </div>
+          {passwordHref ? (
+            <Link
+              to={passwordHref}
+              className="profile-menu__password"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+            >
+              Сменить пароль
+            </Link>
+          ) : null}
           <div className="profile-menu__row">
             <ThemeToggle />
           </div>

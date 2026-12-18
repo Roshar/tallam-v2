@@ -1307,6 +1307,21 @@ export const api = {
     );
   },
 
+  requestPasswordResetEmail(payload: {
+    email: string;
+    captchaId: string;
+    captchaAnswer: string;
+    website?: string;
+  }) {
+    return request<{ ok: boolean; message: string }>(
+      "/api/auth/forgot-password/email",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
+  },
+
   forgotPassword(payload: {
     email: string;
     phone: string;

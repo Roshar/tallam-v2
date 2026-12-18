@@ -581,3 +581,16 @@
 - **Где:** `frontend/src/components/SupportChat.tsx`, `frontend/src/pages/school/SchoolFeedbackPage.tsx`, `frontend/src/api/client.ts`; backend `backend/src/services/school-feedback.service.ts`, `backend/src/controllers/school.controller.ts`, `backend/src/controllers/admin.controller.ts`, маршруты `/api/school/feedback/attachments/:id` и `/api/admin/feedback/attachments/:id`; таблица `school_support_attachments`; файлы в `backend/data/feedback-attachments/`.
 - **Проверка:** открыть «Отзывы и пожелания», приложить 1-3 скриншота и отправить. В сообщении появятся ссылки на файлы; администратор увидит их в треде и сможет открыть. Файл больше 5 МБ или неверного типа не принимается.
 - **Ограничения:** только изображения; максимум 3 файла на сообщение; PDF и архивы не поддерживаются; файлы хранятся на сервере и не удаляются автоматически.
+
+---
+
+## 22. Самостоятельная смена и восстановление пароля школы
+
+### 22.1 Ссылка на смену пароля по email и смена пароля в кабинете
+`🚧` · введено 18.12.2026, DeepSeek Harness (ветка `feature/ai-assistant`)
+
+- **Что:** школа может сама восстановить доступ без обращения к администратору. На странице входа «Забыли пароль?» появился режим «Ссылка на почту»: email кабинета, код с картинки, и на почту уходит одноразовая ссылка для смены пароля. Ссылка действует 1 час. Если письмо не приходит, можно переключиться на «Помощь администратора» - старый вариант с обращением. В меню профиля школы добавлен пункт «Сменить пароль»: он открывает блок «Пароль кабинета» на странице «Подписка».
+- **Где:** `frontend/src/pages/ForgotPasswordPage.tsx`, `frontend/src/components/ProfileMenu.tsx`, `frontend/src/components/SchoolCabinetLayout.tsx`, `frontend/src/api/client.ts`; backend `backend/src/controllers/password-reset.controller.ts`, `backend/src/routes/auth.routes.ts`, `backend/src/services/password-recovery.service.ts`; письмо `backend/src/services/email.service.ts`; сообщение для копирования `frontend/src/utils/resetLinkMessage.ts`.
+- **Проверка:** выйти из кабинета, открыть «Забыли пароль?», выбрать «Ссылка на почту», ввести email школы и код, нажать «Отправить ссылку». Проверить письмо и перейти по ссылке, задать новый пароль. Затем войти. Для уже вошедшей школы: меню профиля → «Сменить пароль» → новый пароль и подтверждение.
+- **Безопасность:** ссылка одноразовая, старая неиспользованная ссылка заменяется новой; код с картинки ограничивает запросы; ответ не показывает, зарегистрирован ли email. В логах-аудите есть действие `password.reset_email_requested`.
+- **Ограничения:** письмо уходит только на email школы, указанный в кабинете; если почта недоступна или SMTP не отвечает, остаётся режим «Помощь администратора». В меню «Сменить пароль» доступно только школе, не impersonator-входу.

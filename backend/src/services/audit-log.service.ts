@@ -32,6 +32,11 @@ export const AUDIT_ACTIONS = [
   },
   {
     category: "password",
+    action: "password.reset_email_requested",
+    label: "Запрос ссылки для смены пароля по email",
+  },
+  {
+    category: "password",
     action: "password.recovery_processed",
     label: "Обращение обработано",
   },

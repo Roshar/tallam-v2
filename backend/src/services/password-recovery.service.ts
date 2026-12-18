@@ -177,6 +177,13 @@ function consumeCaptcha(captchaId: string, answer: string): void {
   captchas.delete(captchaId);
 }
 
+export function consumeRecoveryCaptcha(
+  captchaId: string,
+  captchaAnswer: string,
+): void {
+  consumeCaptcha(captchaId, captchaAnswer);
+}
+
 export function normalizePhone(value: string): string | null {
   const digits = value.replace(/\D/g, "");
   if (digits.length === 11 && (digits.startsWith("7") || digits.startsWith("8"))) {

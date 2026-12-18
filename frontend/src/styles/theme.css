@@ -435,3 +435,17 @@
   gap: 0.5rem;
   flex-wrap: wrap;
 }
+
+.profile-menu__password {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  color: var(--color-text);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.profile-menu__password:hover {
+  background: var(--color-surface-soft);
+  color: var(--color-darkblue);
+}

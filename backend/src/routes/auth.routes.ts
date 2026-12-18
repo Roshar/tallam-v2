@@ -42,6 +42,18 @@ router.post(
   }),
   passwordResetController.forgotPassword,
 );
+router.post(
+  "/forgot-password/email",
+  auditHttpAction({
+    category: "password",
+    action: "password.reset_email_requested",
+    actorEmail: (req) => String(req.body?.email ?? ""),
+    details: (req) => ({
+      email: String(req.body?.email ?? "").slice(0, 150),
+    }),
+  }),
+  passwordResetController.forgotPasswordEmail,
+);
 router.get("/reset-password/:token", passwordResetController.checkResetToken);
 router.post("/reset-password/:token", passwordResetController.resetPassword);
 

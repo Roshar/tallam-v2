@@ -156,6 +156,7 @@ export function SchoolCabinetLayout({
                 name={profile?.schoolName ?? userEmail}
                 email={userEmail}
                 onLogout={onLogout}
+                passwordHref="/school/subscription#password"
               />
             </div>
           </div>

@@ -1,10 +1,12 @@
 import type { Request, Response } from "express";
 import {
+  requestSchoolPasswordReset,
   resetSchoolPassword,
   validateResetToken,
 } from "../services/password-reset.service.js";
 import { recordAuditLog } from "../services/audit-log.service.js";
 import {
+  consumeRecoveryCaptcha,
   createRecoveryCaptcha,
   RecoveryRequestError,
   submitRecoveryRequest,
@@ -88,6 +90,41 @@ export async function forgotPassword(req: Request, res: Response) {
     }
     console.error("Forgot password error:", error);
     return res.status(500).json({ error: "Не удалось отправить обращение" });
+  }
+}
+
+export async function forgotPasswordEmail(req: Request, res: Response) {
+  const body = req.body as {
+    email?: string;
+    captchaId?: string;
+    captchaAnswer?: string;
+    website?: string;
+  };
+  const genericMessage =
+    "Если такой email зарегистрирован, мы отправили на него ссылку для смены пароля. Проверьте почту и папку «Спам».";
+
+  try {
+    consumeRecoveryCaptcha(
+      String(body.captchaId ?? ""),
+      String(body.captchaAnswer ?? ""),
+    );
+    if (String(body.website ?? "").trim()) {
+      return res.json({ ok: true, message: genericMessage });
+    }
+    const email = String(body.email ?? "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new RecoveryRequestError("Укажите корректный email школы");
+    }
+    await requestSchoolPasswordReset(email);
+    return res.json({ ok: true, message: genericMessage });
+  } catch (error) {
+    if (error instanceof RecoveryRequestError) {
+      return res.status(error.status).json({ error: error.message });
+    }
+    console.error("Forgot password email error:", error);
+    return res
+      .status(500)
+      .json({ error: "Не удалось отправить письмо. Попробуйте позже или напишите администратору." });
   }
 }
 
