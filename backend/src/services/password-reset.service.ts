@@ -86,21 +86,24 @@ async function findSchoolAccount(email: string): Promise<SchoolUserRow | null> {
   return rows[0] ?? null;
 }
 
-export async function requestSchoolPasswordReset(email: string): Promise<void> {
+export async function requestSchoolPasswordReset(
+  email: string,
+): Promise<"sent" | "not_found" | "unavailable"> {
   const user = await findSchoolAccount(email);
 
   if (!user) {
-    return;
+    return "not_found";
   }
 
   await syncSchoolCabinetAccess(user.school_id);
   const access = await getSchoolAccessState(user.school_id);
   if (!access.canLogin) {
-    return;
+    return "unavailable";
   }
 
   const { resetUrl, expiresAt } = await createResetLink(user);
   await sendPasswordResetEmail(user.email, resetUrl, expiresAt);
+  return "sent";
 }
 
 export async function createSchoolPasswordResetLink(

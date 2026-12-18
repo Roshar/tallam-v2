@@ -115,8 +115,22 @@ export async function forgotPasswordEmail(req: Request, res: Response) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       throw new RecoveryRequestError("Укажите корректный email школы");
     }
-    await requestSchoolPasswordReset(email);
-    return res.json({ ok: true, message: genericMessage });
+    const sent = await requestSchoolPasswordReset(email);
+    if (sent === "not_found") {
+      return res.status(404).json({
+        error: "Такого email нет в базе. Свяжитесь с администрацией Tallam.",
+      });
+    }
+    if (sent === "unavailable") {
+      return res.status(400).json({
+        error: "Кабинет школы сейчас недоступен. Свяжитесь с администрацией Tallam.",
+      });
+    }
+    return res.json({
+      ok: true,
+      message:
+        "Ссылка для смены пароля отправлена на указанный email. Проверьте почту и папку «Спам».",
+    });
   } catch (error) {
     if (error instanceof RecoveryRequestError) {
       return res.status(error.status).json({ error: error.message });
