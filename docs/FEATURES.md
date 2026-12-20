@@ -622,3 +622,11 @@
 - **Где:** `backend/src/services/methodist.service.ts`, `backend/src/controllers/methodist.controller.ts`, `backend/src/routes/methodist.routes.ts`, `GET /api/methodist/cards/:cardId`; `frontend/src/pages/MethodistCabinetPage.tsx`, `frontend/src/pages/MethodistCardPage.tsx`, `frontend/src/components/Layout.tsx`, `frontend/src/styles/methodist.css`, `frontend/src/types/school.ts`, `frontend/src/api/client.ts`, `frontend/src/App.tsx`.
 - **Проверка:** Chrome на проде, 1440×900 и 390×844: 41/41 сценариев; проверены счётчики 39/19/8/5, поиск, сортировка по охвату, пагинация, клик по числу карт, фильтры карт, reload/возврат с сохранением URL, проценты 45% (15 из 33), read-only карта, обе темы, отсутствие горизонтальной прокрутки. Итоги считаются через существующие `CARD_SCALES`, `sumKeysSql`, `percentOf`; формулы не менялись.
 - **Ограничения:** комментарии и рекомендации методиста пока не реализованы; запись в карты отсутствует; используются только `card_from_project_teacher_mark3`. Бэкап перед изменениями: тег `pre-methodist-design-2026-12-20` (9b8fa11) и `/root/tallam-backups/pre-methodist-design-2026-12-20.tar.gz`; отчёт - `reports/methodist-redesign-2026-12-21/REPORT.md`.
+
+### 23.4 Производительность загрузки школ методиста
+`🚧` · введено 21.12.2026, DeepSeek Harness (ветка `feature/ai-assistant`)
+
+- **Что:** медленная загрузка 2.9-3.2 с была из-за отсутствия индекса по `school_id` у `card_from_project_teacher_mark3`: подзапросы по каждой школе сканировали таблицу. Добавлен индекс `idx_cptm3_school_disc_date (school_id, discipline_id, create_mark_date)`.
+- **Результат:** `/api/methodist/schools` - 0.057-0.070 с, фильтры - около 0.07 с, карты - 0.25-0.27 с; в браузере фильтр отвечает за 0.14-0.31 с.
+- **Где:** рабочая БД `tallam_v2`, таблица `card_from_project_teacher_mark3`; код API `backend/src/services/methodist.service.ts` не менялся. Для новых окружений индекс нужно создать одноимённым `CREATE INDEX`; откат - `DROP INDEX`.
+- **Проверка:** повторный замер API и браузерный клик по фильтру после создания индекса. Данные, доступ и формулы не затронуты.
