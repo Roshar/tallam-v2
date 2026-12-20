@@ -378,3 +378,20 @@ export interface ImportValidation {
   errors: ImportRowError[];
   preview: ImportPreviewRow[];
 }
+
+export interface MethodistSchoolRow {
+  id: number;
+  schoolName: string;
+  area: string;
+  teachersCount: number;
+  cardsCount: number;
+  lastCardAt: string | null;
+}
+
+export interface MethodistSchoolsResponse {
+  area: string;
+  subjects: string[];
+  summary: { schools: number; teachers: number; cards: number };
+  items: MethodistSchoolRow[];
+  pagination: { page: number; limit: number; total: number };
+}

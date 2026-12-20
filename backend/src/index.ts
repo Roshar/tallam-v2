@@ -11,6 +11,7 @@ import accountantRoutes from "./routes/accountant.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import schoolRoutes from "./routes/school.routes.js";
+import methodistRoutes from "./routes/methodist.routes.js";
 import { syncSchoolCabinetAccess } from "./services/school-access.service.js";
 import { ensureAllSchoolsHaveLessonAnalysisProject } from "./services/project.service.js";
 import { ensureAuditLogSchema } from "./services/audit-log.service.js";
@@ -97,6 +98,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/status", accountantRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/school", schoolRoutes);
+app.use("/api/methodist", methodistRoutes);
 
 if (config.isDev) {
   app.get("/api/dev/outbox/:file", requireAuth, (req, res) => {

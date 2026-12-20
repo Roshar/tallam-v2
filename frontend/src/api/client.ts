@@ -866,6 +866,15 @@ export const api = {
   schoolPresence() {
     return request<{ ok: boolean }>("/api/school/presence");
   },
+  methodistSchools(params: { page?: number; limit?: number; search?: string }) {
+    const query = new URLSearchParams();
+    if (params.page) query.set("page", String(params.page));
+    if (params.limit) query.set("limit", String(params.limit));
+    if (params.search) query.set("search", params.search);
+    return request<import("../types/school").MethodistSchoolsResponse>(
+      `/api/methodist/schools?${query.toString()}`,
+    );
+  },
 
   changeSchoolPassword(password: string, confirmPassword: string) {
     return request<{ ok: boolean; message: string; email: string }>(
