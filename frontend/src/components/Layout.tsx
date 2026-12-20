@@ -63,7 +63,9 @@ export function CabinetLayout({
               <span className="cabinet-nav__badge">{roleLabel}</span>
             </div>
             <div className="cabinet-nav__user">
-              <span className="cabinet-nav__email mp-user-name">{userName}</span>
+              <span className="cabinet-nav__email mp-user-name" title={userName}>
+                {userName}
+              </span>
               <ProfileMenu
                 name={userName}
                 email={userEmail}
