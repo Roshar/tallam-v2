@@ -1,8 +1,20 @@
 import { query } from "../db/pool.js";
+import { getEvaluationDetail } from "./card-view.service.js";
+import { CARD_SCALES, percentOf, sumKeysSql } from "./evaluation-scale.js";
 
 export interface AcademicYearInfo {
   startYear: number;
   label: string;
+}
+
+export interface MethodistOption {
+  id: number;
+  title: string;
+}
+
+export interface MethodistSchoolOption {
+  id: number;
+  name: string;
 }
 
 export interface MethodistSchoolRow {
@@ -16,9 +28,24 @@ export interface MethodistSchoolRow {
   lastCardAt: string | null;
 }
 
+export type MethodistSchoolFilter =
+  | "all"
+  | "withoutCards"
+  | "withoutTeachers"
+  | "fullCoverage";
+
+export type MethodistSchoolSort =
+  | "name"
+  | "teachers"
+  | "coverage"
+  | "cards"
+  | "last";
+
 export interface MethodistSchoolsResult {
   area: string;
   subjects: string[];
+  subjectOptions: MethodistOption[];
+  schoolOptions: MethodistSchoolOption[];
   academicYear: AcademicYearInfo;
   academicYears: number[];
   summary: {
@@ -28,8 +55,23 @@ export interface MethodistSchoolsResult {
     coveragePercent: number | null;
     cards: number;
   };
+  counts: {
+    all: number;
+    withoutCards: number;
+    withoutTeachers: number;
+    fullCoverage: number;
+  };
+  filter: MethodistSchoolFilter;
+  sort: MethodistSchoolSort;
+  order: "asc" | "desc";
   items: MethodistSchoolRow[];
   pagination: { page: number; limit: number; total: number };
+}
+
+export interface MethodistCardScore {
+  sum: number;
+  max: number;
+  percent: number;
 }
 
 export interface MethodistCardRow {
@@ -43,11 +85,14 @@ export interface MethodistCardRow {
   classLabel: string;
   cardType: "full" | "method";
   date: string;
+  score: MethodistCardScore;
 }
 
 export interface MethodistCardsResult {
   area: string;
   subjects: string[];
+  subjectOptions: MethodistOption[];
+  schoolOptions: MethodistSchoolOption[];
   academicYear: AcademicYearInfo;
   academicYears: number[];
   school: { id: number; name: string } | null;
@@ -74,6 +119,10 @@ function normalizeLimit(value: number): number {
   return value === 50 || value === 100 ? value : 20;
 }
 
+function normalizeId(value: number | undefined): number | null {
+  return value && Number.isInteger(value) && value > 0 ? value : null;
+}
+
 function percent(evaluated: number, total: number): number | null {
   return total > 0 ? Math.round((evaluated * 100) / total) : null;
 }
@@ -84,12 +133,33 @@ function toIso(value: Date | string | null): string | null {
   return Number.isNaN(date.getTime()) ? String(value) : date.toISOString();
 }
 
+function normalizeSchoolFilter(value: unknown): MethodistSchoolFilter {
+  return value === "withoutCards" ||
+    value === "withoutTeachers" ||
+    value === "fullCoverage"
+    ? value
+    : "all";
+}
+
+function normalizeSchoolSort(value: unknown): MethodistSchoolSort {
+  return value === "teachers" ||
+    value === "coverage" ||
+    value === "cards" ||
+    value === "last"
+    ? value
+    : "name";
+}
+
+function normalizeCardType(value: unknown): "full" | "method" | null {
+  return value === "full" || value === "method" ? value : null;
+}
+
 interface MethodistContext {
   id: number;
   idUser: string;
   areaId: number;
   area: string;
-  subjects: Array<{ id: number; title: string }>;
+  subjects: MethodistOption[];
 }
 
 async function loadMethodistContext(
@@ -155,12 +225,39 @@ async function loadAcademicYears(
   return [...years].sort((a, b) => b - a);
 }
 
+async function loadSchoolOptions(areaId: number): Promise<MethodistSchoolOption[]> {
+  const rows = await query<Array<{ id_school: number; school_name: string }>>(
+    `SELECT id_school, school_name
+     FROM schools WHERE area_id = ? ORDER BY school_name`,
+    [areaId],
+  );
+  return rows.map((row) => ({
+    id: Number(row.id_school),
+    name: row.school_name,
+  }));
+}
+
+function isWithoutCards(row: MethodistSchoolRow): boolean {
+  return row.teachersCount > 0 && row.cardsCount === 0;
+}
+
+function isWithoutTeachers(row: MethodistSchoolRow): boolean {
+  return row.teachersCount === 0;
+}
+
+function isFullCoverage(row: MethodistSchoolRow): boolean {
+  return row.teachersCount > 0 && row.evaluatedTeachers >= row.teachersCount;
+}
+
 export async function listMethodistSchools(input: {
   methodistId: number;
   page?: number;
   limit?: number;
   search?: string;
   academicYear?: number;
+  filter?: string;
+  sort?: string;
+  order?: string;
 }): Promise<MethodistSchoolsResult | null> {
   const context = await loadMethodistContext(input.methodistId);
   if (!context) return null;
@@ -173,24 +270,7 @@ export async function listMethodistSchools(input: {
   const yearStartDate = `${yearStart}-09-01`;
   const academicYears = await loadAcademicYears(context.areaId, subjectIds, currentYear);
 
-  const page = Math.max(1, Math.trunc(input.page ?? 1));
-  const limit = normalizeLimit(Math.trunc(input.limit ?? 20));
-  const offset = (page - 1) * limit;
-  const search = (input.search ?? "").trim().slice(0, 120);
-  const like = search ? `%${search}%` : null;
-  const where = ["s.area_id = ?", like ? "s.school_name LIKE ?" : ""]
-    .filter(Boolean)
-    .join(" AND ");
-
-  const countParams: Array<number | string> = [context.areaId];
-  if (like) countParams.push(like);
-  const countRows = await query<Array<{ total: number }>>(
-    `SELECT COUNT(*) AS total FROM schools s WHERE ${where}`,
-    countParams,
-  );
-  const total = Number(countRows[0]?.total ?? 0);
-
-  const itemParams: Array<number | string> = [
+  const params: Array<number | string> = [
     ...subjectIds,
     ...subjectIds,
     ...subjectIds,
@@ -204,10 +284,7 @@ export async function listMethodistSchools(input: {
     yearEnd,
     context.areaId,
   ];
-  if (like) itemParams.push(like);
-  itemParams.push(limit, offset);
-
-  const itemRows = await query<
+  const allRows = await query<
     Array<{
       id_school: number;
       school_name: string;
@@ -253,96 +330,93 @@ export async function listMethodistSchools(input: {
           AND c.create_mark_date >= ? AND c.create_mark_date < ?) AS last_card_at
      FROM schools s
      LEFT JOIN area a ON a.id_area = s.area_id
-     WHERE ${where}
-     ORDER BY s.school_name
-     LIMIT ? OFFSET ?`,
-    itemParams,
+     WHERE s.area_id = ?
+     ORDER BY s.school_name`,
+    params,
   );
 
-  const summaryParams: Array<number | string> = [
-    context.areaId,
-    ...subjectIds,
-    context.areaId,
-    ...subjectIds,
-    ...subjectIds,
-    yearStartDate,
-    yearEnd,
-    context.areaId,
-    ...subjectIds,
-    yearStartDate,
-    yearEnd,
-  ];
-  const summaryRows = await query<
-    Array<{
-      teachers_count: number;
-      evaluated_teachers: number;
-      cards_count: number;
-    }>
-  >(
-    `SELECT
-       (SELECT COUNT(DISTINCT t.id_teacher)
-        FROM teachers t
-        JOIN schools s ON s.id_school = t.school_id
-        WHERE s.area_id = ?
-          AND EXISTS (
-            SELECT 1 FROM discipline_middleware dm
-            WHERE dm.teacher_id = t.id_teacher
-              AND dm.discipline_id IN (${inClause})
-          )) AS teachers_count,
-       (SELECT COUNT(DISTINCT t.id_teacher)
-        FROM teachers t
-        JOIN schools s ON s.id_school = t.school_id
-        WHERE s.area_id = ?
-          AND EXISTS (
-            SELECT 1 FROM discipline_middleware dm
-            WHERE dm.teacher_id = t.id_teacher
-              AND dm.discipline_id IN (${inClause})
-          )
-          AND EXISTS (
-            SELECT 1 FROM card_from_project_teacher_mark3 c
-            WHERE c.school_id = s.id_school
-              AND c.teacher_id = t.id_teacher
-              AND c.discipline_id IN (${inClause})
-              AND c.create_mark_date >= ? AND c.create_mark_date < ?
-          )) AS evaluated_teachers,
-       (SELECT COUNT(*) FROM card_from_project_teacher_mark3 c
-        JOIN schools s ON s.id_school = c.school_id
-        WHERE s.area_id = ?
-          AND c.discipline_id IN (${inClause})
-          AND c.create_mark_date >= ? AND c.create_mark_date < ?) AS cards_count`,
-    summaryParams,
-  );
+  const rows: MethodistSchoolRow[] = allRows.map((row) => {
+    const teachersCount = Number(row.teachers_count ?? 0);
+    const evaluatedTeachers = Number(row.evaluated_teachers ?? 0);
+    return {
+      id: Number(row.id_school),
+      schoolName: row.school_name,
+      area: row.title_area ?? "",
+      teachersCount,
+      evaluatedTeachers,
+      coveragePercent: percent(evaluatedTeachers, teachersCount),
+      cardsCount: Number(row.cards_count ?? 0),
+      lastCardAt: toIso(row.last_card_at),
+    };
+  });
 
-  const summary = summaryRows[0];
-  const teachers = Number(summary?.teachers_count ?? 0);
-  const evaluatedTeachers = Number(summary?.evaluated_teachers ?? 0);
+  const teachers = rows.reduce((total, row) => total + row.teachersCount, 0);
+  const evaluatedTeachers = rows.reduce((total, row) => total + row.evaluatedTeachers, 0);
+  const search = (input.search ?? "").trim().toLowerCase();
+  const searchedRows = search
+    ? rows.filter((row) => row.schoolName.toLowerCase().includes(search))
+    : rows;
+
+  const counts = {
+    all: searchedRows.length,
+    withoutCards: searchedRows.filter(isWithoutCards).length,
+    withoutTeachers: searchedRows.filter(isWithoutTeachers).length,
+    fullCoverage: searchedRows.filter(isFullCoverage).length,
+  };
+  const filter = normalizeSchoolFilter(input.filter);
+  const sort = normalizeSchoolSort(input.sort);
+  const order = input.order === "desc" ? "desc" : "asc";
+  const direction = order === "desc" ? -1 : 1;
+
+  const filteredRows = searchedRows.filter((row) => {
+    if (filter === "withoutCards") return isWithoutCards(row);
+    if (filter === "withoutTeachers") return isWithoutTeachers(row);
+    if (filter === "fullCoverage") return isFullCoverage(row);
+    return true;
+  });
+
+  const nullLast = (a: number | null, b: number | null): number => {
+    if (a === null && b === null) return 0;
+    if (a === null) return 1;
+    if (b === null) return -1;
+    return (a - b) * direction;
+  };
+  const sortedRows = [...filteredRows].sort((a, b) => {
+    if (sort === "teachers") return (a.teachersCount - b.teachersCount) * direction;
+    if (sort === "cards") return (a.cardsCount - b.cardsCount) * direction;
+    if (sort === "coverage") return nullLast(a.coveragePercent, b.coveragePercent);
+    if (sort === "last") {
+      const at = a.lastCardAt ? new Date(a.lastCardAt).getTime() : null;
+      const bt = b.lastCardAt ? new Date(b.lastCardAt).getTime() : null;
+      return nullLast(at, bt);
+    }
+    return a.schoolName.localeCompare(b.schoolName, "ru") * direction;
+  });
+
+  const page = Math.max(1, Math.trunc(input.page ?? 1));
+  const limit = normalizeLimit(Math.trunc(input.limit ?? 20));
+  const total = sortedRows.length;
+  const offset = (page - 1) * limit;
 
   return {
     area: context.area,
     subjects: context.subjects.map((item) => item.title),
+    subjectOptions: context.subjects,
+    schoolOptions: await loadSchoolOptions(context.areaId),
     academicYear: { startYear: yearStart, label: academicLabel(yearStart) },
     academicYears,
     summary: {
-      schools: total,
+      schools: rows.length,
       teachers,
       evaluatedTeachers,
       coveragePercent: percent(evaluatedTeachers, teachers),
-      cards: Number(summary?.cards_count ?? 0),
+      cards: rows.reduce((total, row) => total + row.cardsCount, 0),
     },
-    items: itemRows.map((row) => {
-      const teachersCount = Number(row.teachers_count ?? 0);
-      const evaluated = Number(row.evaluated_teachers ?? 0);
-      return {
-        id: Number(row.id_school),
-        schoolName: row.school_name,
-        area: row.title_area ?? "",
-        teachersCount,
-        evaluatedTeachers: evaluated,
-        coveragePercent: percent(evaluated, teachersCount),
-        cardsCount: Number(row.cards_count ?? 0),
-        lastCardAt: toIso(row.last_card_at),
-      };
-    }),
+    counts,
+    filter,
+    sort,
+    order,
+    items: sortedRows.slice(offset, offset + limit),
     pagination: { page, limit, total },
   };
 }
@@ -353,6 +427,9 @@ export async function listMethodistCards(input: {
   limit?: number;
   academicYear?: number;
   schoolId?: number;
+  subjectId?: number;
+  cardType?: string;
+  search?: string;
 }): Promise<MethodistCardsResult | null> {
   const context = await loadMethodistContext(input.methodistId);
   if (!context) return null;
@@ -368,8 +445,10 @@ export async function listMethodistCards(input: {
   const page = Math.max(1, Math.trunc(input.page ?? 1));
   const limit = normalizeLimit(Math.trunc(input.limit ?? 20));
   const offset = (page - 1) * limit;
-  const schoolId =
-    input.schoolId && Number.isInteger(input.schoolId) ? input.schoolId : null;
+  const schoolId = normalizeId(input.schoolId);
+  const subjectId = normalizeId(input.subjectId);
+  const cardType = normalizeCardType(input.cardType);
+  const search = (input.search ?? "").trim().slice(0, 150);
 
   let school: { id: number; name: string } | null = null;
   if (schoolId) {
@@ -398,17 +477,38 @@ export async function listMethodistCards(input: {
     whereParts.push("c.school_id = ?");
     filterParams.push(schoolId);
   }
+  if (subjectId) {
+    if (subjectIds.includes(subjectId)) {
+      whereParts.push("c.discipline_id = ?");
+      filterParams.push(subjectId);
+    } else {
+      whereParts.push("1 = 0");
+    }
+  }
+  if (cardType) {
+    whereParts.push(cardType === "method" ? "c.card_type = 2" : "c.card_type <> 2");
+  }
+  if (search) {
+    const like = `%${search}%`;
+    whereParts.push(
+      "(CONCAT_WS(' ', t.surname, t.firstname, t.patronymic) LIKE ? OR c.thema LIKE ?)",
+    );
+    filterParams.push(like, like);
+  }
   const where = whereParts.join(" AND ");
 
   const countRows = await query<Array<{ total: number }>>(
     `SELECT COUNT(*) AS total
      FROM card_from_project_teacher_mark3 c
+     JOIN teachers t ON t.id_teacher = c.teacher_id
      JOIN schools s ON s.id_school = c.school_id
      WHERE ${where}`,
     filterParams,
   );
   const total = Number(countRows[0]?.total ?? 0);
 
+  const methodSum = sumKeysSql(CARD_SCALES.method.keys);
+  const fullSum = sumKeysSql(CARD_SCALES.full.keys);
   const cardRows = await query<
     Array<{
       id_card: number;
@@ -424,12 +524,14 @@ export async function listMethodistCards(input: {
       liter_class: string | null;
       card_type: number;
       create_mark_date: Date | string;
+      score_sum: number | string;
     }>
   >(
     `SELECT
        c.id_card, c.teacher_id, t.surname, t.firstname, t.patronymic,
        c.school_id, s.school_name, dt.title_discipline,
-       c.thema, c.class_id, c.liter_class, c.card_type, c.create_mark_date
+       c.thema, c.class_id, c.liter_class, c.card_type, c.create_mark_date,
+       CASE WHEN c.card_type = 2 THEN (${methodSum}) ELSE (${fullSum}) END AS score_sum
      FROM card_from_project_teacher_mark3 c
      JOIN teachers t ON t.id_teacher = c.teacher_id
      JOIN schools s ON s.id_school = c.school_id
@@ -443,10 +545,15 @@ export async function listMethodistCards(input: {
   return {
     area: context.area,
     subjects: context.subjects.map((item) => item.title),
+    subjectOptions: context.subjects,
+    schoolOptions: await loadSchoolOptions(context.areaId),
     academicYear: { startYear: yearStart, label: academicLabel(yearStart) },
     academicYears,
     school,
     items: cardRows.map((row) => {
+      const cardType: "full" | "method" = Number(row.card_type) === 2 ? "method" : "full";
+      const scale = CARD_SCALES[cardType];
+      const sum = Number(row.score_sum ?? 0);
       const classLabel = row.class_id
         ? row.liter_class
           ? `${row.class_id} «${row.liter_class}»`
@@ -463,10 +570,41 @@ export async function listMethodistCards(input: {
         discipline: row.title_discipline,
         theme: row.thema ?? "",
         classLabel,
-        cardType: Number(row.card_type) === 2 ? "method" : "full",
+        cardType,
         date: toIso(row.create_mark_date) ?? "",
+        score: { sum, max: scale.max, percent: percentOf(sum, scale.max) },
       };
     }),
     pagination: { page, limit, total },
   };
+}
+
+export async function getMethodistCardDetail(
+  methodistId: number,
+  cardId: number,
+) {
+  const context = await loadMethodistContext(methodistId);
+  if (!context) return null;
+  const subjectIds = context.subjects.map((item) => item.id);
+  if (!subjectIds.length) return null;
+
+  const rows = await query<
+    Array<{ id_card: number; teacher_id: string; school_id: number }>
+  >(
+    `SELECT c.id_card, c.teacher_id, c.school_id
+     FROM card_from_project_teacher_mark3 c
+     JOIN schools s ON s.id_school = c.school_id
+     WHERE c.id_card = ?
+       AND s.area_id = ?
+       AND c.discipline_id IN (${subjectIds.map(() => "?").join(", ")})
+     LIMIT 1`,
+    [cardId, context.areaId, ...subjectIds],
+  );
+  const row = rows[0];
+  if (!row) return null;
+  return getEvaluationDetail(
+    Number(row.school_id),
+    String(row.teacher_id),
+    Number(row.id_card),
+  );
 }
