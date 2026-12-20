@@ -508,9 +508,9 @@
 ### 16.1 Переход в кабинет бухгалтера из админки
 `🚧` · введено 24.11.2026, DeepSeek Harness (локальная ветка `feature/ai-assistant`)
 
-- **Что:** в шапке админки появилась кнопка «Войти как бухгалтер». Администратор попадает в кабинет бухгалтера `/status` без ввода логина и пароля. В кабинете бухгалтера показывается баннер «Вы вошли как бухгалтер» с кнопкой «Вернуться в админку». Возврат восстанавливает админскую сессию и ведёт на `/admin/cabinet`.
-- **Где:** `backend/src/controllers/admin.controller.ts` (`impersonateAccountant`), `backend/src/routes/admin.routes.ts` (`POST /api/admin/impersonate-accountant`), `backend/src/services/accountant-session.service.ts`, `backend/src/controllers/auth.controller.ts` (возврат), `frontend/src/components/AdminCabinetShell.tsx`, `frontend/src/context/AuthContext.tsx`, `frontend/src/api/client.ts`, `frontend/src/pages/AccountantStatusPage.tsx`.
-- **Проверка:** войти администратором, нажать «Войти как бухгалтер» в шапке. Откроется `/status` с баннером возврата. Нажать «Вернуться в админку» - откроется `/admin/cabinet` под администратором. В аудите будут `auth.impersonate_accountant` и `auth.impersonation_stopped`.
+- **Что:** кнопка «Войти как бухгалтер» находится в выпадающем меню профиля администратора, рядом с темой и выходом. Администратор попадает в кабинет бухгалтера `/status` без ввода логина и пароля. В кабинете бухгалтера показывается баннер «Вы вошли как бухгалтер» с кнопкой «Вернуться в админку». Возврат восстанавливает админскую сессию и ведёт на `/admin/cabinet`.
+- **Где:** `backend/src/controllers/admin.controller.ts` (`impersonateAccountant`), `backend/src/routes/admin.routes.ts` (`POST /api/admin/impersonate-accountant`), `backend/src/services/accountant-session.service.ts`, `backend/src/controllers/auth.controller.ts` (возврат), `frontend/src/components/AdminCabinetShell.tsx`, `frontend/src/components/ProfileMenu.tsx`, `frontend/src/context/AuthContext.tsx`, `frontend/src/api/client.ts`, `frontend/src/pages/AccountantStatusPage.tsx`.
+- **Проверка:** войти администратором, открыть меню профиля и нажать «Войти как бухгалтер». Откроется `/status` с баннером возврата. Нажать «Вернуться в админку» - откроется `/admin/cabinet` под администратором. В аудите будут `auth.impersonate_accountant` и `auth.impersonation_stopped`.
 - **Ограничения:** доступно только администратору; бухгалтерская сессия использует общий логин из конфигурации; повторный вход под бухгалтером без возврата запрещён.
 
 ---

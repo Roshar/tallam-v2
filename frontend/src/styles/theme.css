@@ -638,3 +638,28 @@
     grid-template-columns: 1fr;
   }
 }
+
+.profile-menu__accountant {
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.7rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-menu__accountant:hover:not(:disabled) {
+  background: var(--color-surface-soft);
+  color: var(--color-darkblue);
+}
+
+.profile-menu__accountant:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

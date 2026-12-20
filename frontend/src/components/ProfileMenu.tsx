@@ -7,9 +7,18 @@ interface ProfileMenuProps {
   email: string;
   onLogout: () => void;
   passwordHref?: string;
+  accountantLoading?: boolean;
+  onAccountantLogin?: () => void;
 }
 
-export function ProfileMenu({ name, email, onLogout, passwordHref }: ProfileMenuProps) {
+export function ProfileMenu({
+  name,
+  email,
+  onLogout,
+  passwordHref,
+  accountantLoading = false,
+  onAccountantLogin,
+}: ProfileMenuProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const initial = (name || email).trim().charAt(0).toUpperCase() || "?";
@@ -67,6 +76,20 @@ export function ProfileMenu({ name, email, onLogout, passwordHref }: ProfileMenu
           <div className="profile-menu__row">
             <ThemeToggle />
           </div>
+          {onAccountantLogin ? (
+            <button
+              className="profile-menu__accountant"
+              type="button"
+              role="menuitem"
+              disabled={accountantLoading}
+              onClick={() => {
+                setOpen(false);
+                onAccountantLogin();
+              }}
+            >
+              {accountantLoading ? "Вход..." : "Войти как бухгалтер"}
+            </button>
+          ) : null}
           <button
             className="profile-menu__logout"
             type="button"

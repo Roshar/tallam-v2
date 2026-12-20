@@ -142,15 +142,9 @@ export function AdminCabinetShell() {
                 name="Администратор"
                 email={user.email}
                 onLogout={() => void logout()}
+                accountantLoading={accountantLoading}
+                onAccountantLogin={() => void openAccountantCabinet()}
               />
-              <button
-                className="btn btn-ghost"
-                type="button"
-                disabled={accountantLoading}
-                onClick={() => void openAccountantCabinet()}
-              >
-                {accountantLoading ? "Вход..." : "Войти как бухгалтер"}
-              </button>
             </div>
           </div>
         </nav>
