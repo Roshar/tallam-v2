@@ -530,3 +530,111 @@
     grid-template-columns: 1fr;
   }
 }
+
+.methodist-summary {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.methodist-summary__card small {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.methodist-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.methodist-year {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: 180px;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+.methodist-toolbar .methodist-search {
+  flex: 1 1 260px;
+}
+
+.methodist-school-row--empty {
+  background: var(--color-warning-bg, rgba(245, 158, 11, 0.08));
+}
+
+.methodist-nocard-badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: var(--color-warning-bg, rgba(245, 158, 11, 0.15));
+  color: var(--color-warning, #a16207);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.methodist-card-link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--color-darkblue);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.methodist-card-link:hover {
+  color: var(--color-primary, #2e609a);
+}
+
+.methodist-cards-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-blue);
+  font-size: 0.86rem;
+}
+
+.methodist-card-type {
+  display: inline-block;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: var(--color-surface-soft);
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.methodist-card-type--full {
+  background: var(--color-surface-blue);
+  color: var(--color-darkblue);
+}
+
+.methodist-card-type--method {
+  background: var(--color-success-bg, rgba(57, 183, 108, 0.12));
+  color: var(--color-success, #18794e);
+}
+
+@media (max-width: 900px) {
+  .methodist-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .methodist-summary {
+    grid-template-columns: 1fr;
+  }
+}

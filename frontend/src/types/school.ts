@@ -384,6 +384,8 @@ export interface MethodistSchoolRow {
   schoolName: string;
   area: string;
   teachersCount: number;
+  evaluatedTeachers: number;
+  coveragePercent: number | null;
   cardsCount: number;
   lastCardAt: string | null;
 }
@@ -391,7 +393,38 @@ export interface MethodistSchoolRow {
 export interface MethodistSchoolsResponse {
   area: string;
   subjects: string[];
-  summary: { schools: number; teachers: number; cards: number };
+  academicYear: { startYear: number; label: string };
+  academicYears: number[];
+  summary: {
+    schools: number;
+    teachers: number;
+    evaluatedTeachers: number;
+    coveragePercent: number | null;
+    cards: number;
+  };
   items: MethodistSchoolRow[];
+  pagination: { page: number; limit: number; total: number };
+}
+
+export interface MethodistCardRow {
+  id: number;
+  teacherId: string;
+  teacherName: string;
+  schoolId: number;
+  schoolName: string;
+  discipline: string;
+  theme: string;
+  classLabel: string;
+  cardType: "full" | "method";
+  date: string;
+}
+
+export interface MethodistCardsResponse {
+  area: string;
+  subjects: string[];
+  academicYear: { startYear: number; label: string };
+  academicYears: number[];
+  school: { id: number; name: string } | null;
+  items: MethodistCardRow[];
   pagination: { page: number; limit: number; total: number };
 }

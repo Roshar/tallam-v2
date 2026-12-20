@@ -40,6 +40,7 @@ interface CabinetLayoutProps {
     active?: boolean;
     disabled?: boolean;
     soon?: boolean;
+    onClick?: () => void;
   }>;
   children: ReactNode;
 }
@@ -79,6 +80,7 @@ export function CabinetLayout({
                     type="button"
                     className={`cabinet-menu__item${item.active ? " active" : ""}`}
                     disabled={item.disabled}
+                    onClick={item.onClick}
                   >
                     {item.label}
                     {item.soon ? <span className="cabinet-menu__soon">скоро</span> : null}

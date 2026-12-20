@@ -866,13 +866,39 @@ export const api = {
   schoolPresence() {
     return request<{ ok: boolean }>("/api/school/presence");
   },
-  methodistSchools(params: { page?: number; limit?: number; search?: string }) {
+  methodistSchools(params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    academicYear?: number;
+  }) {
     const query = new URLSearchParams();
     if (params.page) query.set("page", String(params.page));
     if (params.limit) query.set("limit", String(params.limit));
     if (params.search) query.set("search", params.search);
+    if (params.academicYear) {
+      query.set("academicYear", String(params.academicYear));
+    }
     return request<import("../types/school").MethodistSchoolsResponse>(
       `/api/methodist/schools?${query.toString()}`,
+    );
+  },
+
+  methodistCards(params: {
+    page?: number;
+    limit?: number;
+    academicYear?: number;
+    schoolId?: number;
+  }) {
+    const query = new URLSearchParams();
+    if (params.page) query.set("page", String(params.page));
+    if (params.limit) query.set("limit", String(params.limit));
+    if (params.academicYear) {
+      query.set("academicYear", String(params.academicYear));
+    }
+    if (params.schoolId) query.set("schoolId", String(params.schoolId));
+    return request<import("../types/school").MethodistCardsResponse>(
+      `/api/methodist/cards?${query.toString()}`,
     );
   },
 
