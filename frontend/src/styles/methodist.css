@@ -21,7 +21,8 @@
   padding-top: 1rem;
 }
 
-.mp-user-name {
+.mp-user-name,
+.methodist-layout .mp-user-name {
   display: inline-block;
   max-width: 320px;
   color: var(--color-text);
