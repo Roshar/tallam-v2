@@ -449,7 +449,7 @@
 ### 10.3 Кабинет методиста
 `🚧` · этап 1 с 20.12.2026
 
-- **Что:** `/methodist/cabinet` показывает раздел «Школы»: школы района методиста, поиск, пагинация, показатели по его предметам. «Карты оценивания» доступны: список карт с фильтром по школе и учебному году. ТЗ - `docs/METHODIST_CABINET.md`.
+- **Что:** `/methodist/cabinet` показывает «Школы» и «Карты оценивания»: показатели по предметам, сортировка, быстрые фильтры, список карт с поиском/фильтрами и read-only просмотр карты. ТЗ - `docs/METHODIST_CABINET.md`.
 - **Где:** `frontend/src/pages/MethodistCabinetPage.tsx`, `backend/src/services/methodist.service.ts`, `backend/src/controllers/methodist.controller.ts`, `backend/src/routes/methodist.routes.ts`.
 
 ### 10.4 Отклики учителей на вакансии
@@ -602,7 +602,7 @@
 ### 23.1 Школы района и предметы методиста
 `🚧` · введено 20.12.2026, DeepSeek Harness (ветка `feature/ai-assistant`)
 
-- **Что:** вместо заглушки у методиста появился раздел «Школы». Показывает школы его района, поиск, пагинацию и три показателя: школы, педагоги и карты - только по предметам, привязанным к методисту. Доступ read-only; чужой район не виден. Раздел «Карты оценивания» доступен: читаемый список карт по школе и учебному году.
+- **Что:** вместо заглушки у методиста появились разделы «Школы» и «Карты оценивания». Школы, педагоги, охват и карты считаются только по предметам, привязанным к методисту. Доступ read-only; чужой район не виден.
 - **Где:** `frontend/src/pages/MethodistCabinetPage.tsx`, `frontend/src/api/client.ts`; backend `backend/src/services/methodist.service.ts`, `backend/src/controllers/methodist.controller.ts`, `backend/src/routes/methodist.routes.ts`, `GET /api/methodist/schools`; ТЗ - `docs/METHODIST_CABINET.md`.
 - **Проверка:** войти через вкладку «Методист» тестовым аккаунтом `test@test.ru` / `123456`, открыть `/methodist/cabinet`. Видны район, предметы, 39 школ, поиск и пагинация. Школьный или админский аккаунт на `/api/methodist/schools` получает 403.
 - **Ограничения:** только чтение; назначение районов и предметов - в существующих данных (`methodists.area_id`, `methodist_discipline_middleware`); без предметов показатели нулевые. Используются текущие карты `card_from_project_teacher_mark3`; старые `methodist_static` и редкие `methodist_id` в картах не задействованы.
@@ -614,3 +614,11 @@
 - **Где:** `backend/src/services/methodist.service.ts`, `backend/src/controllers/methodist.controller.ts`, `GET /api/methodist/cards`, `GET /api/methodist/schools?academicYear=...`; `frontend/src/pages/MethodistCabinetPage.tsx`, `frontend/src/types/school.ts`, `frontend/src/api/client.ts`, `frontend/src/components/Layout.tsx`.
 - **Проверка:** методист, текущий год 2026/2027: 39 школ, 85 педагогов, 22 оценённых (26%), 40 карт. Клик по 40 открывает «Карты оценивания» с фильтром школы; в списке школ видны подсвеченные строки без карт. Год 2025/2026 - другие счётчики, старые карты не смешиваются.
 - **Ограничения:** карточка просмотра карты и комментарии пока не реализованы; используются только `card_from_project_teacher_mark3`; старые `methodist_static` не используются; фильтр по типу карты - в следующем шаге.
+
+### 23.3 UI-аудит, фильтры, сортировка и read-only карта
+`🚧` · введено 21.12.2026, DeepSeek Harness (ветка `feature/ai-assistant`)
+
+- **Что:** кабинет методиста приведён к общей шапке: ФИО, меню профиля с email, переключатель темы, компактные вкладки. Убраны дублирующие заголовки и лишние отступы. Четыре показателя с нейтральным прогрессом охвата. Таблица школ: широкая колонка школы, сортировка по показателям (алфавитная по умолчанию), визуализация охвата, отдельные статусы «Нет педагогов по предмету» / «Нет оценок за год», нулевые карты не кликабельны, быстрые фильтры с динамическими счётчиками. Карты: поиск по педагогу/теме, фильтры школы, типа, предмета (при нескольких), года; итог в процентах и баллах; «Открыть карту» ведёт на read-only страницу. Фильтры, сортировка, страница и поиск сохраняются в URL при обновлении и возврате. Мобильные таблицы - карточками, без горизонтальной прокрутки. Тестовые организации не исключаются.
+- **Где:** `backend/src/services/methodist.service.ts`, `backend/src/controllers/methodist.controller.ts`, `backend/src/routes/methodist.routes.ts`, `GET /api/methodist/cards/:cardId`; `frontend/src/pages/MethodistCabinetPage.tsx`, `frontend/src/pages/MethodistCardPage.tsx`, `frontend/src/components/Layout.tsx`, `frontend/src/styles/methodist.css`, `frontend/src/types/school.ts`, `frontend/src/api/client.ts`, `frontend/src/App.tsx`.
+- **Проверка:** Chrome на проде, 1440×900 и 390×844: 41/41 сценариев; проверены счётчики 39/19/8/5, поиск, сортировка по охвату, пагинация, клик по числу карт, фильтры карт, reload/возврат с сохранением URL, проценты 45% (15 из 33), read-only карта, обе темы, отсутствие горизонтальной прокрутки. Итоги считаются через существующие `CARD_SCALES`, `sumKeysSql`, `percentOf`; формулы не менялись.
+- **Ограничения:** комментарии и рекомендации методиста пока не реализованы; запись в карты отсутствует; используются только `card_from_project_teacher_mark3`. Бэкап перед изменениями: тег `pre-methodist-design-2026-12-20` (9b8fa11) и `/root/tallam-backups/pre-methodist-design-2026-12-20.tar.gz`; отчёт - `reports/methodist-redesign-2026-12-21/REPORT.md`.
