@@ -871,6 +871,9 @@ export const api = {
     limit?: number;
     search?: string;
     academicYear?: number;
+    filter?: string;
+    sort?: string;
+    order?: string;
   }) {
     const query = new URLSearchParams();
     if (params.page) query.set("page", String(params.page));
@@ -879,6 +882,9 @@ export const api = {
     if (params.academicYear) {
       query.set("academicYear", String(params.academicYear));
     }
+    if (params.filter) query.set("filter", params.filter);
+    if (params.sort) query.set("sort", params.sort);
+    if (params.order) query.set("order", params.order);
     return request<import("../types/school").MethodistSchoolsResponse>(
       `/api/methodist/schools?${query.toString()}`,
     );
@@ -889,6 +895,9 @@ export const api = {
     limit?: number;
     academicYear?: number;
     schoolId?: number;
+    subjectId?: number;
+    cardType?: string;
+    search?: string;
   }) {
     const query = new URLSearchParams();
     if (params.page) query.set("page", String(params.page));
@@ -897,8 +906,17 @@ export const api = {
       query.set("academicYear", String(params.academicYear));
     }
     if (params.schoolId) query.set("schoolId", String(params.schoolId));
+    if (params.subjectId) query.set("subjectId", String(params.subjectId));
+    if (params.cardType) query.set("cardType", params.cardType);
+    if (params.search) query.set("search", params.search);
     return request<import("../types/school").MethodistCardsResponse>(
       `/api/methodist/cards?${query.toString()}`,
+    );
+  },
+
+  methodistCardDetail(cardId: number) {
+    return request<import("../types/school").EvaluationDetail>(
+      `/api/methodist/cards/${cardId}`,
     );
   },
 

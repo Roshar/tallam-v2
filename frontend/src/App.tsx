@@ -6,6 +6,7 @@ import { LoginPage } from "./pages/LoginPage";
 import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { MethodistCabinetPage } from "./pages/MethodistCabinetPage";
+import { MethodistCardPage } from "./pages/MethodistCardPage";
 import { SchoolHomePage } from "./pages/school/SchoolHomePage";
 import { SchoolGuidePage } from "./pages/school/SchoolGuidePage";
 import { SchoolFeedbackPage } from "./pages/school/SchoolFeedbackPage";
@@ -122,6 +123,7 @@ export default function App() {
           </Route>
 
           <Route path="/methodist/cabinet" element={<MethodistCabinetPage />} />
+          <Route path="/methodist/cards/:cardId" element={<MethodistCardPage />} />
           <Route path="/status" element={<AccountantStatusPage />} />
 
           <Route path="/admin" element={<AdminCabinetShell />}>

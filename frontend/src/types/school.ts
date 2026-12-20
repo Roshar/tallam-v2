@@ -390,9 +390,34 @@ export interface MethodistSchoolRow {
   lastCardAt: string | null;
 }
 
+export interface MethodistOption {
+  id: number;
+  title: string;
+}
+
+export interface MethodistSchoolOption {
+  id: number;
+  name: string;
+}
+
+export type MethodistSchoolFilter =
+  | "all"
+  | "withoutCards"
+  | "withoutTeachers"
+  | "fullCoverage";
+
+export type MethodistSchoolSort =
+  | "name"
+  | "teachers"
+  | "coverage"
+  | "cards"
+  | "last";
+
 export interface MethodistSchoolsResponse {
   area: string;
   subjects: string[];
+  subjectOptions: MethodistOption[];
+  schoolOptions: MethodistSchoolOption[];
   academicYear: { startYear: number; label: string };
   academicYears: number[];
   summary: {
@@ -402,6 +427,15 @@ export interface MethodistSchoolsResponse {
     coveragePercent: number | null;
     cards: number;
   };
+  counts: {
+    all: number;
+    withoutCards: number;
+    withoutTeachers: number;
+    fullCoverage: number;
+  };
+  filter: MethodistSchoolFilter;
+  sort: MethodistSchoolSort;
+  order: "asc" | "desc";
   items: MethodistSchoolRow[];
   pagination: { page: number; limit: number; total: number };
 }
@@ -417,11 +451,14 @@ export interface MethodistCardRow {
   classLabel: string;
   cardType: "full" | "method";
   date: string;
+  score: { sum: number; max: number; percent: number };
 }
 
 export interface MethodistCardsResponse {
   area: string;
   subjects: string[];
+  subjectOptions: MethodistOption[];
+  schoolOptions: MethodistSchoolOption[];
   academicYear: { startYear: number; label: string };
   academicYears: number[];
   school: { id: number; name: string } | null;
