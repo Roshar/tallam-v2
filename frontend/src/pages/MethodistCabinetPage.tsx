@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { CabinetLayout } from "../components/Layout";
@@ -12,6 +12,21 @@ import type {
   MethodistSchoolsResponse,
   WorkersPageLimit,
 } from "../types/school";
+
+function normalizeSearch(value: string): string {
+  return value
+    .toLocaleLowerCase("ru")
+    .replace(/ё/g, "е")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function schoolMatchesSearch(schoolName: string, query: string): boolean {
+  const haystack = normalizeSearch(schoolName);
+  const tokens = normalizeSearch(query).split(" ").filter(Boolean);
+  return tokens.length > 0 && tokens.every((token) => haystack.includes(token));
+}
 
 function currentAcademicStartYear(): number {
   const now = new Date();
@@ -81,6 +96,9 @@ export function MethodistCabinetPage() {
   ]);
   const [loadingData, setLoadingData] = useState(true);
   const [error, setError] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [suggestionIndex, setSuggestionIndex] = useState(0);
+  const schoolSearchRef = useRef<HTMLInputElement>(null);
 
   const view = searchParams.get("view") === "cards" ? "cards" : "schools";
   const yearParam = Number(searchParams.get("year"));
@@ -204,6 +222,57 @@ export function MethodistCabinetPage() {
   const yearOptions = Array.from(new Set([academicYear, ...academicYears])).sort(
     (a, b) => b - a,
   );
+  const suggestionQuery = normalizeSearch(schoolSearch);
+  const schoolSuggestions = suggestionQuery
+    ? (schoolsData?.schoolOptions ?? [])
+        .filter((school) => schoolMatchesSearch(school.name, suggestionQuery))
+        .sort((a, b) => {
+          const an = normalizeSearch(a.name);
+          const bn = normalizeSearch(b.name);
+          const aStart = an.startsWith(suggestionQuery) ? 0 : 1;
+          const bStart = bn.startsWith(suggestionQuery) ? 0 : 1;
+          return aStart - bStart || an.localeCompare(bn, "ru");
+        })
+        .slice(0, 8)
+    : [];
+  const showSuggestions =
+    searchFocused && suggestionQuery.length > 0;
+  const activeSuggestion = showSuggestions
+    ? schoolSuggestions[suggestionIndex]
+    : undefined;
+
+  function chooseSchool(schoolName: string) {
+    setSuggestionIndex(0);
+    setSearchFocused(false);
+    updateParams({
+      schoolSearch: schoolName,
+      schoolFilter: null,
+      schoolPage: null,
+    });
+    schoolSearchRef.current?.blur();
+  }
+
+  function handleSearchKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (!showSuggestions) return;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setSuggestionIndex((index) =>
+        schoolSuggestions.length ? (index + 1) % schoolSuggestions.length : 0,
+      );
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setSuggestionIndex((index) =>
+        schoolSuggestions.length
+          ? (index - 1 + schoolSuggestions.length) % schoolSuggestions.length
+          : 0,
+      );
+    } else if (event.key === "Enter" && activeSuggestion) {
+      event.preventDefault();
+      chooseSchool(activeSuggestion.name);
+    } else if (event.key === "Escape") {
+      setSearchFocused(false);
+    }
+  }
 
   function switchView(next: "schools" | "cards") {
     updateParams({ view: next === "cards" ? "cards" : null });
@@ -391,21 +460,75 @@ export function MethodistCabinetPage() {
                   ))}
                 </select>
               </label>
-              <label className="mp-field mp-field--search">
-                <span>Поиск по школам</span>
-                <input
-                  className="form-input"
-                  type="search"
-                  value={schoolSearch}
-                  onChange={(event) =>
-                    updateParams({
-                      schoolSearch: event.target.value || null,
-                      schoolPage: null,
-                    })
-                  }
-                  placeholder="Название школы"
-                />
-              </label>
+              <div className="mp-field mp-field--search">
+                <label htmlFor="methodist-school-search">Поиск по школам</label>
+                <div className="mp-suggest">
+                  <input
+                    id="methodist-school-search"
+                    ref={schoolSearchRef}
+                    className="form-input"
+                    type="search"
+                    value={schoolSearch}
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded={showSuggestions}
+                    aria-controls="methodist-school-suggestions"
+                    aria-activedescendant={
+                      activeSuggestion
+                        ? `methodist-school-suggestion-${activeSuggestion.id}`
+                        : undefined
+                    }
+                    onChange={(event) => {
+                      setSuggestionIndex(0);
+                      updateParams({
+                        schoolSearch: event.target.value || null,
+                        schoolPage: null,
+                      });
+                    }}
+                    onFocus={() => {
+                      setSearchFocused(true);
+                      setSuggestionIndex(0);
+                    }}
+                    onBlur={() => setSearchFocused(false)}
+                    onKeyDown={handleSearchKeyDown}
+                    placeholder="Например: МБОУ СОШ 3"
+                  />
+                  {showSuggestions ? (
+                    <div
+                      id="methodist-school-suggestions"
+                      className="mp-suggest__menu"
+                      role="listbox"
+                      aria-label="Подходящие школы"
+                    >
+                      {schoolSuggestions.length ? (
+                        schoolSuggestions.map((school) => (
+                          <button
+                            key={school.id}
+                            id={`methodist-school-suggestion-${school.id}`}
+                            type="button"
+                            role="option"
+                            aria-selected={activeSuggestion?.id === school.id}
+                            className={`mp-suggest__item${
+                              activeSuggestion?.id === school.id
+                                ? " mp-suggest__item--active"
+                                : ""
+                            }`}
+                            onMouseDown={(event) => event.preventDefault()}
+                            onMouseEnter={() => setSuggestionIndex(schoolSuggestions.indexOf(school))}
+                            onClick={() => chooseSchool(school.name)}
+                          >
+                            {school.name}
+                          </button>
+                        ))
+                      ) : (
+                        <div className="mp-suggest__empty">
+                          Школы не найдены
+                        </div>
+                      )}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
             </div>
 
             {schoolsData ? (

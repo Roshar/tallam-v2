@@ -127,6 +127,22 @@ function percent(evaluated: number, total: number): number | null {
   return total > 0 ? Math.round((evaluated * 100) / total) : null;
 }
 
+function normalizeSearch(value: string): string {
+  return value
+    .toLocaleLowerCase("ru")
+    .replace(/ё/g, "е")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function schoolMatchesSearch(schoolName: string, query: string): boolean {
+  const haystack = normalizeSearch(schoolName);
+  const tokens = query.split(" ").filter(Boolean);
+  if (!tokens.length) return true;
+  return tokens.every((token) => haystack.includes(token));
+}
+
 function toIso(value: Date | string | null): string | null {
   if (!value) return null;
   const date = value instanceof Date ? value : new Date(value);
@@ -352,9 +368,9 @@ export async function listMethodistSchools(input: {
 
   const teachers = rows.reduce((total, row) => total + row.teachersCount, 0);
   const evaluatedTeachers = rows.reduce((total, row) => total + row.evaluatedTeachers, 0);
-  const search = (input.search ?? "").trim().toLowerCase();
+  const search = normalizeSearch((input.search ?? "").slice(0, 120));
   const searchedRows = search
-    ? rows.filter((row) => row.schoolName.toLowerCase().includes(search))
+    ? rows.filter((row) => schoolMatchesSearch(row.schoolName, search))
     : rows;
 
   const counts = {
