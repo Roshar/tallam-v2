@@ -465,3 +465,27 @@ export interface MethodistCardsResponse {
   items: MethodistCardRow[];
   pagination: { page: number; limit: number; total: number };
 }
+
+export interface MethodistTeacherOption {
+  id: string;
+  fullName: string;
+  schoolId: number;
+  schoolName: string;
+  subjects: Array<{ id: number; title: string }>;
+}
+
+export interface MethodistTeachersResponse {
+  area: string;
+  teachers: MethodistTeacherOption[];
+}
+
+export interface MethodistEvaluationPayload {
+  teacherId: string;
+  disciplineId: number;
+  cardType: "full" | "method";
+  classId: number;
+  literClass?: string;
+  dateCreate: string;
+  thema: string;
+  scores: Record<string, number>;
+}

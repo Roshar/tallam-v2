@@ -170,7 +170,7 @@ function normalizeCardType(value: unknown): "full" | "method" | null {
   return value === "full" || value === "method" ? value : null;
 }
 
-interface MethodistContext {
+export interface MethodistContext {
   id: number;
   idUser: string;
   areaId: number;
@@ -178,7 +178,7 @@ interface MethodistContext {
   subjects: MethodistOption[];
 }
 
-async function loadMethodistContext(
+export async function loadMethodistContext(
   methodistId: number,
 ): Promise<MethodistContext | null> {
   const rows = await query<
@@ -241,7 +241,7 @@ async function loadAcademicYears(
   return [...years].sort((a, b) => b - a);
 }
 
-async function loadSchoolOptions(areaId: number): Promise<MethodistSchoolOption[]> {
+export async function loadSchoolOptions(areaId: number): Promise<MethodistSchoolOption[]> {
   const rows = await query<Array<{ id_school: number; school_name: string }>>(
     `SELECT id_school, school_name
      FROM schools WHERE area_id = ? ORDER BY school_name`,

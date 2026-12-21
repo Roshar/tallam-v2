@@ -11,7 +11,11 @@ import {
 } from "../data/evaluationCriteria";
 import type { EvaluationDetail } from "../types/school";
 
-export function MethodistCardPage() {
+export function MethodistCardPage({
+  kind = "school",
+}: {
+  kind?: "school" | "own";
+} = {}) {
   const { user, loading, logout } = useAuth();
   const { cardId = "" } = useParams();
   const [searchParams] = useSearchParams();
@@ -31,8 +35,10 @@ export function MethodistCardPage() {
     let active = true;
     setLoadingCard(true);
     setError("");
-    api
-      .methodistCardDetail(numericCardId)
+    (kind === "own"
+      ? api.methodistOwnCardDetail(numericCardId)
+      : api.methodistCardDetail(numericCardId)
+    )
       .then((data) => {
         if (active) setDetail(data);
       })
@@ -45,7 +51,7 @@ export function MethodistCardPage() {
     return () => {
       active = false;
     };
-  }, [numericCardId, user?.accountType]);
+  }, [kind, numericCardId, user?.accountType]);
 
   const groups: CriteriaGroup[] = useMemo(
     () => (detail?.cardType === "full" ? FULL_GROUPS : METHOD_GROUPS),
@@ -65,10 +71,10 @@ export function MethodistCardPage() {
   const queryString = searchParams.toString();
   const backHref = `/methodist/cabinet${queryString ? `?${queryString}` : ""}`;
 
-  function goCabinet(view: "schools" | "cards") {
+  function goCabinet(view: "schools" | "cards" | "my") {
     const next = new URLSearchParams(searchParams);
     if (view === "schools") next.delete("view");
-    else next.set("view", "cards");
+    else next.set("view", view);
     navigate(`/methodist/cabinet${next.toString() ? `?${next.toString()}` : ""}`);
   }
 
@@ -93,15 +99,21 @@ export function MethodistCardPage() {
         {
           id: "cards",
           label: "Карты оценивания",
-          active: true,
+          active: kind === "school",
           onClick: () => goCabinet("cards"),
+        },
+        {
+          id: "my",
+          label: "Мои оценки",
+          active: kind === "own",
+          onClick: () => goCabinet("my"),
         },
       ]}
     >
       <div className="evaluate-page evaluation-view mp-card-view">
         <div className="mp-card-nav print-hide">
           <Link to={backHref} className="teacher-profile__back">
-            ← К картам оценивания
+            {kind === "own" ? "← К моим оценкам" : "← К картам оценивания"}
           </Link>
         </div>
 
@@ -121,7 +133,9 @@ export function MethodistCardPage() {
         {detail ? (
           <>
             <section className="evaluate-meta">
-              <h2 className="evaluate-meta__title">Карта оценивания</h2>
+              <h2 className="evaluate-meta__title">
+                {kind === "own" ? "Оценка методиста" : "Карта оценивания"}
+              </h2>
               <h3 className="evaluate-meta__fio">
                 ФИО: <span>{detail.teacher.fullName}</span>
               </h3>

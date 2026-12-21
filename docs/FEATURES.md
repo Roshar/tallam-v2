@@ -637,3 +637,13 @@
 - **Что:** поиск школ нормализует запрос и название: регистр, `ё/е`, кавычки, знаки препинания, лишние пробелы; ищет токены в любом порядке. Под полем поиска появляется список до 8 подходящих школ с выбором мышью или стрелками/Enter/Escape. Выбор подсказки заполняет поиск, сбрасывает быстрый фильтр и показывает школу.
 - **Где:** `backend/src/services/methodist.service.ts` (`normalizeSearch`, `schoolMatchesSearch`); `frontend/src/pages/MethodistCabinetPage.tsx`, `frontend/src/styles/methodist.css`.
 - **Проверка:** `мбоу сош` = `МБОУ СОШ` по количеству результатов; `мбоу «сош №3` - 4 школы; `катар юрт` - подсказки, выбор первой даёт 1 школу. Общий браузерный прогон - 41/41.
+
+
+### 23.6 Собственные оценки методиста
+`🚧` · введено 21.12.2026, DeepSeek Harness (ветка `feature/ai-assistant`)
+
+- **Что:** методист может ставить независимые оценки по тем же критериям (22/35). Новая таблица `methodist_evaluations`; записи не попадают в школьные карты `card_from_project_teacher_mark3` и не меняют школьную аналитику. В кабинете появилась вкладка «Мои оценки», форма «Оценить урок» и read-only карта «Оценка методиста». Существующая вкладка «Карты оценивания» остаётся списком оценок школ и внешних экспертов.
+- **Где:** `backend/src/services/methodist-evaluation.service.ts` (новая), `backend/src/controllers/methodist.controller.ts`, `backend/src/routes/methodist.routes.ts`, `backend/src/index.ts` (ensure schema); `frontend/src/pages/MethodistEvaluatePage.tsx` (новая), `frontend/src/pages/MethodistCabinetPage.tsx`, `frontend/src/pages/MethodistCardPage.tsx`, `frontend/src/api/client.ts`, `frontend/src/types/school.ts`, `frontend/src/App.tsx`, `frontend/src/styles/methodist.css`.
+- **API:** `GET /api/methodist/evaluation-options`, `GET/POST /api/methodist/my-cards`, `GET/DELETE /api/methodist/my-cards/:cardId`. Доступ только для `methodist`; педагог проверяется по району и предметам; мои оценки и удаление только по `methodist_id`.
+- **Проверка:** локально API создаёт, читает, валидирует неполные баллы и удаляет запись; полная карта 35/58 = 60%, методическая 22/33 = 67%, блоки и дата корректны. Chrome: путь «Мои оценки» → форма → saved → detail → back, мобильная ширина 390 px; школьный кабинет открывается как раньше; `card_from_project_teacher_mark3` не изменилась (53931 строк до/после).
+- **Ограничения:** в школьном кабинете оценки методиста пока не отображаются; видимость для школ - следующий отдельный этап. Комментарии/рекомендации и история динамики ещё впереди. Таблица `methodist_evaluations` создаётся лениво и при старте API.

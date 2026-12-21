@@ -920,6 +920,53 @@ export const api = {
     );
   },
 
+  methodistEvaluationOptions() {
+    return request<import("../types/school").MethodistTeachersResponse>(
+      "/api/methodist/evaluation-options",
+    );
+  },
+
+  methodistOwnCards(params: {
+    page?: number;
+    limit?: number;
+    academicYear?: number;
+    schoolId?: number;
+    subjectId?: number;
+    cardType?: string;
+    search?: string;
+  }) {
+    const query = new URLSearchParams();
+    if (params.page) query.set("page", String(params.page));
+    if (params.limit) query.set("limit", String(params.limit));
+    if (params.academicYear) query.set("academicYear", String(params.academicYear));
+    if (params.schoolId) query.set("schoolId", String(params.schoolId));
+    if (params.subjectId) query.set("subjectId", String(params.subjectId));
+    if (params.cardType) query.set("cardType", params.cardType);
+    if (params.search) query.set("search", params.search);
+    return request<import("../types/school").MethodistCardsResponse>(
+      `/api/methodist/my-cards?${query.toString()}`,
+    );
+  },
+
+  createMethodistEvaluation(payload: import("../types/school").MethodistEvaluationPayload) {
+    return request<{ ok: boolean; id: number }>("/api/methodist/my-cards", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  methodistOwnCardDetail(cardId: number) {
+    return request<import("../types/school").EvaluationDetail>(
+      `/api/methodist/my-cards/${cardId}`,
+    );
+  },
+
+  deleteMethodistEvaluation(cardId: number) {
+    return request<{ ok: boolean }>(`/api/methodist/my-cards/${cardId}`, {
+      method: "DELETE",
+    });
+  },
+
   changeSchoolPassword(password: string, confirmPassword: string) {
     return request<{ ok: boolean; message: string; email: string }>(
       "/api/school/password",

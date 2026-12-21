@@ -173,6 +173,16 @@ export const AUDIT_ACTIONS = [
     label: "Исключение работника из проекта",
   },
   {
+    category: "methodist",
+    action: "methodist.evaluation_create",
+    label: "Создание оценки методиста",
+  },
+  {
+    category: "methodist",
+    action: "methodist.evaluation_delete",
+    label: "Удаление оценки методиста",
+  },
+  {
     category: "lesson_analysis",
     action: "lesson_analysis.list",
     label: "Просмотр участников анализа урока",

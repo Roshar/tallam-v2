@@ -91,6 +91,7 @@ export function MethodistCabinetPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [schoolsData, setSchoolsData] = useState<MethodistSchoolsResponse | null>(null);
   const [cardsData, setCardsData] = useState<MethodistCardsResponse | null>(null);
+  const [myCardsData, setMyCardsData] = useState<MethodistCardsResponse | null>(null);
   const [academicYears, setAcademicYears] = useState<number[]>([
     currentAcademicStartYear(),
   ]);
@@ -100,7 +101,8 @@ export function MethodistCabinetPage() {
   const [suggestionIndex, setSuggestionIndex] = useState(0);
   const schoolSearchRef = useRef<HTMLInputElement>(null);
 
-  const view = searchParams.get("view") === "cards" ? "cards" : "schools";
+  const viewRaw = searchParams.get("view");
+  const view = viewRaw === "cards" || viewRaw === "my" ? viewRaw : "schools";
   const yearParam = Number(searchParams.get("year"));
   const academicYear =
     Number.isInteger(yearParam) && yearParam >= 2000
@@ -155,24 +157,43 @@ export function MethodistCabinetPage() {
                   .sort((a, b) => b - a),
               );
             })
-        : api
-            .methodistCards({
-              page: cardsPage,
-              limit,
-              academicYear,
-              schoolId: scopedSchoolId,
-              subjectId: scopedSubjectId,
-              cardType,
-              search: cardSearch,
-            })
-            .then((result) => {
-              if (!active) return;
-              setCardsData(result);
-              setAcademicYears((previous) =>
-                Array.from(new Set([...result.academicYears, ...previous, academicYear]))
-                  .sort((a, b) => b - a),
-              );
-            });
+        : view === "cards"
+          ? api
+              .methodistCards({
+                page: cardsPage,
+                limit,
+                academicYear,
+                schoolId: scopedSchoolId,
+                subjectId: scopedSubjectId,
+                cardType,
+                search: cardSearch,
+              })
+              .then((result) => {
+                if (!active) return;
+                setCardsData(result);
+                setAcademicYears((previous) =>
+                  Array.from(new Set([...result.academicYears, ...previous, academicYear]))
+                    .sort((a, b) => b - a),
+                );
+              })
+          : api
+              .methodistOwnCards({
+                page: cardsPage,
+                limit,
+                academicYear,
+                schoolId: scopedSchoolId,
+                subjectId: scopedSubjectId,
+                cardType,
+                search: cardSearch,
+              })
+              .then((result) => {
+                if (!active) return;
+                setMyCardsData(result);
+                setAcademicYears((previous) =>
+                  Array.from(new Set([...result.academicYears, ...previous, academicYear]))
+                    .sort((a, b) => b - a),
+                );
+              });
     request
       .catch((err: Error) => {
         if (active) setError(err.message);
@@ -215,8 +236,11 @@ export function MethodistCabinetPage() {
   const fullName = [user.surname, user.firstname, user.patronymic]
     .filter(Boolean)
     .join(" ");
-  const activeData = view === "schools" ? schoolsData : cardsData;
-  const contextData = activeData ?? schoolsData ?? cardsData;
+  const activeData =
+    view === "schools" ? schoolsData : view === "cards" ? cardsData : myCardsData;
+  const cardsListData: MethodistCardsResponse | null =
+    view === "schools" ? null : (activeData as MethodistCardsResponse | null);
+  const contextData = activeData ?? schoolsData ?? cardsData ?? myCardsData;
   const subjects = contextData?.subjects ?? [];
   const area = contextData?.area ?? "";
   const yearOptions = Array.from(new Set([academicYear, ...academicYears])).sort(
@@ -274,8 +298,8 @@ export function MethodistCabinetPage() {
     }
   }
 
-  function switchView(next: "schools" | "cards") {
-    updateParams({ view: next === "cards" ? "cards" : null });
+  function switchView(next: "schools" | "cards" | "my") {
+    updateParams({ view: next === "schools" ? null : next });
   }
 
   function openSchoolCards(school: { id: number; schoolName: string }) {
@@ -311,7 +335,7 @@ export function MethodistCabinetPage() {
   }
 
   const showSubjectColumn =
-    (cardsData?.subjectOptions.length ?? 0) > 1;
+    (cardsListData?.subjectOptions.length ?? 0) > 1;
 
   function sortButton(field: MethodistSchoolSort, label: string, help?: string) {
     const active = schoolSort === field;
@@ -349,12 +373,22 @@ export function MethodistCabinetPage() {
           active: view === "cards",
           onClick: () => switchView("cards"),
         },
+        {
+          id: "my",
+          label: "Мои оценки",
+          active: view === "my",
+          onClick: () => switchView("my"),
+        },
       ]}
     >
       <div className={loadingData ? "mp-page mp-page--loading" : "mp-page"}>
         <header className="mp-head">
           <h1 className="mp-title">
-            {view === "schools" ? "Школы" : "Карты оценивания"}
+            {view === "schools"
+              ? "Школы"
+              : view === "cards"
+                ? "Карты оценивания"
+                : "Мои оценки"}
           </h1>
           <p className="mp-context">
             {area ? <span>{area}</span> : null}
@@ -372,6 +406,18 @@ export function MethodistCabinetPage() {
             </span>
           </p>
         </header>
+
+        {view === "my" ? (
+          <div className="mp-my-bar">
+            <p>
+              Здесь только ваши оценки. Оценки школ и внешних экспертов - во
+              вкладке «Карты оценивания».
+            </p>
+            <Link className="btn btn-primary" to="/methodist/evaluate">
+              Оценить урок
+            </Link>
+          </div>
+        ) : null}
 
         {error ? <div className="alert alert-error">{error}</div> : null}
 
@@ -721,14 +767,14 @@ export function MethodistCabinetPage() {
                   }
                 >
                   <option value="">Все школы</option>
-                  {(cardsData?.schoolOptions ?? []).map((school) => (
+                  {(cardsListData?.schoolOptions ?? []).map((school) => (
                     <option key={school.id} value={school.id}>
                       {school.name}
                     </option>
                   ))}
                 </select>
               </label>
-              {(cardsData?.subjectOptions.length ?? 0) > 1 ? (
+              {(cardsListData?.subjectOptions.length ?? 0) > 1 ? (
                 <label className="mp-field">
                   <span>Предмет</span>
                   <select
@@ -742,7 +788,7 @@ export function MethodistCabinetPage() {
                     }
                   >
                     <option value="">Все предметы</option>
-                    {(cardsData?.subjectOptions ?? []).map((subject) => (
+                    {(cardsListData?.subjectOptions ?? []).map((subject) => (
                       <option key={subject.id} value={subject.id}>
                         {subject.title}
                       </option>
@@ -792,7 +838,7 @@ export function MethodistCabinetPage() {
               ) : null}
             </div>
 
-            {cardsData ? (
+            {cardsListData ? (
               <>
                 <div className="mp-table-wrap">
                   <table className="mp-table mp-table--cards">
@@ -810,7 +856,7 @@ export function MethodistCabinetPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {cardsData.items.map((card) => (
+                      {cardsListData.items.map((card) => (
                         <tr key={card.id} className="mp-row">
                           <td data-label="Дата">{formatCardDate(card.date)}</td>
                           <td data-label="Школа">{card.schoolName}</td>
@@ -835,7 +881,7 @@ export function MethodistCabinetPage() {
                           </td>
                           <td data-label="Действие">
                             <Link
-                              to={`/methodist/cards/${card.id}?${searchParams.toString()}`}
+                              to={`/methodist/${view === "my" ? "my-cards" : "cards"}/${card.id}?${searchParams.toString()}`}
                               className="mp-open"
                               aria-label={`Открыть карту: ${card.teacherName}, ${card.theme || "без темы"}`}
                             >
@@ -848,14 +894,18 @@ export function MethodistCabinetPage() {
                   </table>
                 </div>
 
-                {cardsData.items.length === 0 ? (
-                  <p className="mp-empty">Карты по выбранным условиям не найдены.</p>
+                {cardsListData.items.length === 0 ? (
+                  <p className="mp-empty">
+                    {view === "my"
+                      ? "Вы ещё не создавали оценки по выбранным условиям."
+                      : "Карты по выбранным условиям не найдены."}
+                  </p>
                 ) : null}
 
                 <TablePagination
                   page={cardsPage}
                   limit={limit}
-                  total={cardsData.pagination.total}
+                  total={cardsListData.pagination.total}
                   disabled={loadingData}
                   onPageChange={(next) =>
                     updateParams({ cardsPage: String(next) })

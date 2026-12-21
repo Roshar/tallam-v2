@@ -24,6 +24,7 @@ import { ensureVacancySchema } from "./services/vacancy.service.js";
 import { ensureSelectionSchema } from "./services/selection.service.js";
 import { ensureSchoolVisitSchema } from "./services/school-visits.service.js";
 import { ensureRecoverySchema } from "./services/password-recovery.service.js";
+import { ensureMethodistEvaluationSchema } from "./services/methodist-evaluation.service.js";
 import { requireAuth } from "./middleware/auth.js";
 import {
   isSafeOutboxName,
@@ -149,6 +150,9 @@ app.listen(config.port, () => {
   });
   void ensureRecoverySchema().catch((error) => {
     console.error("Failed to initialize recovery requests schema:", error);
+  });
+  void ensureMethodistEvaluationSchema().catch((error) => {
+    console.error("Failed to initialize Methodist evaluation schema:", error);
   });
   void ensureAllSchoolsHaveLessonAnalysisProject()
     .then((count) => {
