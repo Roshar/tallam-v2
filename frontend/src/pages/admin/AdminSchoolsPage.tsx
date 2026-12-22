@@ -252,6 +252,7 @@ export function AdminSchoolsPage() {
           setLimit(value);
           setPage(1);
         }}
+        locale={language}
       />
     </div>
   );

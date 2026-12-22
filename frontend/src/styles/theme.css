@@ -38,7 +38,7 @@
 :root[data-theme="dark"] .cabinet-header,
 :root[data-theme="dark"] .cabinet-nav,
 :root[data-theme="dark"] .auth-mobile-header {
-  background: var(--color-text)d2a;
+  background: var(--color-surface-soft);
   border-color: var(--color-border);
   color: var(--color-text);
 }
@@ -108,7 +108,7 @@
 :root[data-theme="dark"] input,
 :root[data-theme="dark"] select,
 :root[data-theme="dark"] textarea {
-  background: var(--color-text)d2a;
+  background: var(--color-surface-soft);
   border-color: var(--color-border);
   color: var(--color-text);
 }
@@ -160,7 +160,7 @@
 
 :root[data-theme="dark"] .cabinet-chat__header,
 :root[data-theme="dark"] .cabinet-chat__history-head {
-  background: var(--color-text)d2a;
+  background: var(--color-surface-soft);
   border-color: var(--color-border);
 }
 

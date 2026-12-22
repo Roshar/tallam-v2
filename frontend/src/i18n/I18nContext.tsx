@@ -40,6 +40,15 @@ export function interpolate(
   );
 }
 
+export function translateText(
+  language: Language,
+  text: string,
+  values?: Record<string, string | number>,
+): string {
+  const source = language === "en" ? enMessages[text] ?? text : text;
+  return interpolate(source, values);
+}
+
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(() => readLanguage());
 
@@ -67,10 +76,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const t = useCallback(
-    (text: string, values?: Record<string, string | number>) => {
-      const source = language === "en" ? enMessages[text] ?? text : text;
-      return interpolate(source, values);
-    },
+    (text: string, values?: Record<string, string | number>) =>
+      translateText(language, text, values),
     [language],
   );
 

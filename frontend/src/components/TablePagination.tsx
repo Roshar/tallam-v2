@@ -1,5 +1,5 @@
 import type { WorkersPageLimit } from "../types/school";
-import { useI18n } from "../i18n/I18nContext";
+import { translateText, type Language } from "../i18n/I18nContext";
 
 const PAGE_SIZE_OPTIONS: WorkersPageLimit[] = [20, 50, 100];
 
@@ -10,6 +10,8 @@ interface TablePaginationProps {
   onPageChange: (page: number) => void;
   onLimitChange: (limit: WorkersPageLimit) => void;
   disabled?: boolean;
+  /** Язык подписей конкретной страницы. По умолчанию русский: не все страницы переведены. */
+  locale?: Language;
 }
 
 function getPageNumbers(page: number, totalPages: number): number[] {
@@ -30,8 +32,10 @@ export function TablePagination({
   onPageChange,
   onLimitChange,
   disabled = false,
+  locale = "ru",
 }: TablePaginationProps) {
-  const { t } = useI18n();
+  const t = (text: string, values?: Record<string, string | number>) =>
+    translateText(locale, text, values);
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const from = total === 0 ? 0 : (page - 1) * limit + 1;
   const to = Math.min(page * limit, total);
