@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "./ThemeToggle";
+import { useI18n } from "../i18n/I18nContext";
+import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
 
 interface ProfileMenuProps {
   name: string;
@@ -19,6 +21,7 @@ export function ProfileMenu({
   accountantLoading = false,
   onAccountantLogin,
 }: ProfileMenuProps) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const initial = (name || email).trim().charAt(0).toUpperCase() || "?";
@@ -48,7 +51,7 @@ export function ProfileMenu({
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Меню аккаунта"
+        aria-label={t("Меню аккаунта")}
         onClick={() => setOpen((current) => !current)}
       >
         {initial}
@@ -70,11 +73,12 @@ export function ProfileMenu({
               role="menuitem"
               onClick={() => setOpen(false)}
             >
-              Сменить пароль
+              {t("Сменить пароль")}
             </Link>
           ) : null}
           <div className="profile-menu__row">
             <ThemeToggle />
+            <LanguageSwitcher />
           </div>
           {onAccountantLogin ? (
             <button
@@ -87,7 +91,7 @@ export function ProfileMenu({
                 onAccountantLogin();
               }}
             >
-              {accountantLoading ? "Вход..." : "Войти как бухгалтер"}
+              {accountantLoading ? t("Вход...") : t("Войти как бухгалтер")}
             </button>
           ) : null}
           <button
@@ -99,7 +103,7 @@ export function ProfileMenu({
               onLogout();
             }}
           >
-            Выйти
+            {t("Выйти")}
           </button>
         </div>
       ) : null}

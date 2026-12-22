@@ -3,13 +3,15 @@ import { schoolLandingPath } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { SchoolProvider } from "../context/SchoolContext";
 import { SchoolCabinetLayout } from "./SchoolCabinetLayout";
+import { useI18n } from "../i18n/I18nContext";
 
 export function SchoolCabinetShell() {
+  const { t } = useI18n();
   const { user, loading, logout } = useAuth();
   const location = useLocation();
 
   if (loading) {
-    return <div className="loading-state">Загрузка...</div>;
+    return <div className="loading-state">{t("Загрузка...")}</div>;
   }
 
   if (!user || user.accountType !== "school") {

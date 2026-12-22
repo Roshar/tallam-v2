@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../api/client";
 import type { AdminDashboard, AdminVisitStats } from "../../types/admin";
+import { useI18n } from "../../i18n/I18nContext";
 
 function statusLabel(status: AdminDashboard["recentSchools"][number]["status"]) {
   if (status === "on") {
@@ -29,7 +30,18 @@ function periodNote(period: AdminVisitStats["day"]) {
   return `${visits}, ${schools}`;
 }
 
+function periodNoteEn(period: AdminVisitStats["day"]) {
+  const visits = `${period.visits} ${period.visits === 1 ? "visit" : "visits"}`;
+  if (period.from === period.to) return visits;
+  return `${visits}, ${period.schools} ${period.schools === 1 ? "school" : "schools"}`;
+}
+
+function countLabelEn(value: number, singular: string, plural: string) {
+  return `${value} ${value === 1 ? singular : plural}`;
+}
+
 export function AdminDashboardPage() {
+  const { language, t } = useI18n();
   const [dashboard, setDashboard] = useState<AdminDashboard | null>(null);
   const [visits, setVisits] = useState<AdminVisitStats | null>(null);
   const [error, setError] = useState("");
@@ -66,9 +78,7 @@ export function AdminDashboardPage() {
     setBackupLoading(true);
     setBackupNotice("");
     api.downloadAdminDatabaseBackup();
-    setBackupNotice(
-      "Файл готовится и появится в загрузках браузера. Это может занять одну-две минуты.",
-    );
+    setBackupNotice(t("Файл готовится и появится в загрузках браузера. Это может занять одну-две минуты."));
     window.setTimeout(() => setBackupLoading(false), 1500);
   }
 
@@ -83,7 +93,7 @@ export function AdminDashboardPage() {
     return (
       <div className="admin-dashboard__loading">
         <span className="admin-dashboard__loader" />
-        <p>Загружаем данные платформы...</p>
+        <p>{t("Загружаем данные платформы...")}</p>
       </div>
     );
   }
@@ -92,15 +102,15 @@ export function AdminDashboardPage() {
     <div className="admin-dashboard">
       <div className="admin-dashboard__heading">
         <div>
-          <p className="admin-dashboard__eyebrow">Обзор платформы</p>
-          <h2 className="page-title">Главная</h2>
+          <p className="admin-dashboard__eyebrow">{t("Обзор платформы")}</p>
+          <h2 className="page-title">{t("Главная")}</h2>
           <p className="page-subtitle">
-            Ключевые показатели Tallam на текущий момент
+            {t("Ключевые показатели Tallam на текущий момент")}
           </p>
         </div>
         <div className="admin-dashboard__heading-actions">
           <div className="admin-dashboard__date">
-            {new Intl.DateTimeFormat("ru-RU", {
+            {new Intl.DateTimeFormat(language === "en" ? "en-US" : "ru-RU", {
               day: "numeric",
               month: "long",
               year: "numeric",
@@ -113,29 +123,29 @@ export function AdminDashboardPage() {
             onClick={downloadBackup}
           >
             {backupLoading
-              ? "Готовим файл..."
-              : "Скачать резервную копию БД"}
+              ? t("Готовим файл...")
+              : t("Скачать резервную копию БД")}
           </button>
         </div>
       </div>
 
-      {error ? <div className="alert alert-error">{error}</div> : null}
+      {error ? <div className="alert alert-error">{t(error)}</div> : null}
       {backupNotice ? (
-        <div className="alert alert-success">{backupNotice}</div>
+        <div className="alert alert-success">{t(backupNotice)}</div>
       ) : null}
 
       {dashboard ? (
         <>
-          <section className="admin-stat-grid" aria-label="Основная статистика">
+          <section className="admin-stat-grid" aria-label={t("Основная статистика")}>
             <article className="admin-stat-card admin-stat-card--primary">
               <span className="admin-stat-card__icon" aria-hidden="true">
-                ОУ
+                {language === "en" ? "EI" : "ОУ"}
               </span>
               <div>
-                <p className="admin-stat-card__label">Школ в системе</p>
+                <p className="admin-stat-card__label">{t("Школ в системе")}</p>
                 <p className="admin-stat-card__value">{dashboard.schools}</p>
                 <p className="admin-stat-card__note">
-                  {dashboard.activeSchoolAccounts} активных кабинетов
+                  {dashboard.activeSchoolAccounts} {t("активных кабинетов")}
                 </p>
               </div>
             </article>
@@ -145,22 +155,22 @@ export function AdminDashboardPage() {
                 <span className="admin-online-dot" />
               </span>
               <div>
-                <p className="admin-stat-card__label">Сейчас в кабинетах</p>
+                <p className="admin-stat-card__label">{t("Сейчас в кабинетах")}</p>
                 <p className="admin-stat-card__value">{dashboard.onlineSchools}</p>
                 <p className="admin-stat-card__note">
-                  Школы с активностью за 5 минут
+                  {t("Школы с активностью за 5 минут")}
                 </p>
               </div>
             </article>
 
             <article className="admin-stat-card">
               <span className="admin-stat-card__icon" aria-hidden="true">
-                У
+                {language === "en" ? "T" : "У"}
               </span>
               <div>
-                <p className="admin-stat-card__label">Учителей</p>
+                <p className="admin-stat-card__label">{t("Учителей")}</p>
                 <p className="admin-stat-card__value">{dashboard.teachers}</p>
-                <p className="admin-stat-card__note">Во всех школах</p>
+                <p className="admin-stat-card__note">{t("Во всех школах")}</p>
               </div>
             </article>
 
@@ -170,36 +180,36 @@ export function AdminDashboardPage() {
               </span>
               <div>
                 <p className="admin-stat-card__label">
-                  Оценок за {dashboard.currentYear}
+                  {t("Оценок за {year}", { year: dashboard.currentYear })}
                 </p>
                 <p className="admin-stat-card__value">
                   {dashboard.evaluationsCurrentYear}
                 </p>
                 <p className="admin-stat-card__note">
-                  Всего: {dashboard.evaluations}
+                  {t("Всего: {count}", { count: dashboard.evaluations })}
                 </p>
               </div>
             </article>
 
             <article className="admin-stat-card">
               <span className="admin-stat-card__icon" aria-hidden="true">
-                М
+                {language === "en" ? "M" : "М"}
               </span>
               <div>
-                <p className="admin-stat-card__label">Методистов</p>
+                <p className="admin-stat-card__label">{t("Методистов")}</p>
                 <p className="admin-stat-card__value">{dashboard.methodists}</p>
-                <p className="admin-stat-card__note">Рабочих аккаунтов</p>
+                <p className="admin-stat-card__note">{t("Рабочих аккаунтов")}</p>
               </div>
             </article>
 
             <article className="admin-stat-card">
               <span className="admin-stat-card__icon" aria-hidden="true">
-                П
+                {language === "en" ? "P" : "П"}
               </span>
               <div>
-                <p className="admin-stat-card__label">Проектов</p>
+                <p className="admin-stat-card__label">{t("Проектов")}</p>
                 <p className="admin-stat-card__value">{dashboard.projects}</p>
-                <p className="admin-stat-card__note">Без служебного проекта</p>
+                <p className="admin-stat-card__note">{t("Без служебного проекта")}</p>
               </div>
             </article>
 
@@ -208,48 +218,47 @@ export function AdminDashboardPage() {
                 ₽
               </span>
               <div>
-                <p className="admin-stat-card__label">Активных подписок</p>
+                <p className="admin-stat-card__label">{t("Активных подписок")}</p>
                 <p className="admin-stat-card__value">
                   {dashboard.subscriptions.active}
                 </p>
                 <p className="admin-stat-card__note">
-                  Истекают за 30 дней: {dashboard.subscriptions.expiringSoon}
+                  {t("Истекают за 30 дней: {count}", { count: dashboard.subscriptions.expiringSoon })}
                 </p>
               </div>
             </article>
           </section>
 
           {visits ? (
-            <section className="admin-panel admin-visits" aria-label="Посещения кабинетов">
+            <section className="admin-panel admin-visits" aria-label={t("Посещения кабинетов")}>
               <div className="admin-panel__header">
                 <div>
-                  <h3>Посещения кабинетов</h3>
+                  <h3>{t("Посещения кабинетов")}</h3>
                   <p>
-                    Один заход: школа открыла кабинет в этот день. Повторные
-                    обновления страницы в тот же день не считаются отдельно.
+                    {t("Один заход: школа открыла кабинет в этот день. Повторные обновления страницы в тот же день не считаются отдельно.")}
                   </p>
                 </div>
               </div>
               <div className="admin-visits__periods">
                 <article>
-                  <span>Сегодня</span>
+                  <span>{t("Сегодня")}</span>
                   <strong>{visits.day.visits}</strong>
-                  <p>{periodNote(visits.day)}</p>
+                  <p>{language === "en" ? periodNoteEn(visits.day) : periodNote(visits.day)}</p>
                 </article>
                 <article>
-                  <span>Неделя</span>
+                  <span>{t("Неделя")}</span>
                   <strong>{visits.week.visits}</strong>
-                  <p>{periodNote(visits.week)}</p>
+                  <p>{language === "en" ? periodNoteEn(visits.week) : periodNote(visits.week)}</p>
                 </article>
                 <article>
-                  <span>Месяц</span>
+                  <span>{t("Месяц")}</span>
                   <strong>{visits.month.visits}</strong>
-                  <p>{periodNote(visits.month)}</p>
+                  <p>{language === "en" ? periodNoteEn(visits.month) : periodNote(visits.month)}</p>
                 </article>
               </div>
               <div className="admin-visits__lists">
                 <div>
-                  <h4>Школы за этот месяц</h4>
+                  <h4>{t("Школы за этот месяц")}</h4>
                   {visits.schools.length ? (
                     <ol>
                       {visits.schools.map((school) => (
@@ -261,20 +270,21 @@ export function AdminDashboardPage() {
                             {school.areaName ? <span>{school.areaName}</span> : null}
                           </div>
                           <b>
-                            {school.visits}{" "}
-                            {countLabel(school.visits, "день", "дня", "дней")}
+                            {language === "en"
+                              ? countLabelEn(school.visits, "day", "days")
+                              : `${school.visits} ${countLabel(school.visits, "день", "дня", "дней")}`}
                           </b>
                         </li>
                       ))}
                     </ol>
                   ) : (
                     <p className="admin-panel__empty">
-                      Пока нет заходов. Цифры появятся, когда школы откроют кабинет.
+                      {t("Пока нет заходов. Цифры появятся, когда школы откроют кабинет.")}
                     </p>
                   )}
                 </div>
                 <div>
-                  <h4>Районы за этот месяц</h4>
+                  <h4>{t("Районы за этот месяц")}</h4>
                   {visits.areas.length ? (
                     <ol>
                       {visits.areas.map((area) => (
@@ -282,19 +292,21 @@ export function AdminDashboardPage() {
                           <div>
                             <strong>{area.areaName}</strong>
                             <span>
-                              {area.schools}{" "}
-                              {countLabel(area.schools, "школа", "школы", "школ")}
+                              {language === "en"
+                                ? countLabelEn(area.schools, "school", "schools")
+                                : `${area.schools} ${countLabel(area.schools, "школа", "школы", "школ")}`}
                             </span>
                           </div>
                           <b>
-                            {area.visits}{" "}
-                            {countLabel(area.visits, "заход", "захода", "заходов")}
+                            {language === "en"
+                              ? countLabelEn(area.visits, "visit", "visits")
+                              : `${area.visits} ${countLabel(area.visits, "заход", "захода", "заходов")}`}
                           </b>
                         </li>
                       ))}
                     </ol>
                   ) : (
-                    <p className="admin-panel__empty">Районы появятся вместе с заходами.</p>
+                    <p className="admin-panel__empty">{t("Районы появятся вместе с заходами.")}</p>
                   )}
                 </div>
               </div>
@@ -305,11 +317,11 @@ export function AdminDashboardPage() {
             <section className="admin-panel">
               <div className="admin-panel__header">
                 <div>
-                  <h3>Последние школы в базе</h3>
-                  <p>Пять последних записей по идентификатору</p>
+                  <h3>{t("Последние школы в базе")}</h3>
+                  <p>{t("Пять последних записей по идентификатору")}</p>
                 </div>
                 <Link className="admin-panel__link" to="/admin/schools">
-                  Все школы
+                  {t("Все школы")}
                 </Link>
               </div>
 
@@ -324,7 +336,7 @@ export function AdminDashboardPage() {
                         </p>
                         <p className="admin-school-row__meta">
                           {[school.area, school.email].filter(Boolean).join(" · ") ||
-                            "Дополнительные данные не указаны"}
+                            t("Дополнительные данные не указаны")}
                         </p>
                       </div>
                       <span
@@ -336,12 +348,12 @@ export function AdminDashboardPage() {
                               : "empty"
                         }`}
                       >
-                        {statusLabel(school.status)}
+                        {t(statusLabel(school.status))}
                       </span>
                     </div>
                   ))
                 ) : (
-                  <p className="admin-panel__empty">Школы пока не добавлены</p>
+                  <p className="admin-panel__empty">{t("Школы пока не добавлены")}</p>
                 )}
               </div>
             </section>
@@ -349,8 +361,8 @@ export function AdminDashboardPage() {
             <aside className="admin-panel admin-health">
               <div className="admin-panel__header">
                 <div>
-                  <h3>Состояние кабинетов</h3>
-                  <p>Доля школ с активным доступом</p>
+                  <h3>{t("Состояние кабинетов")}</h3>
+                  <p>{t("Доля школ с активным доступом")}</p>
                 </div>
               </div>
 
@@ -364,24 +376,24 @@ export function AdminDashboardPage() {
               >
                 <div className="admin-health__chart-center">
                   <strong>{activeShare}%</strong>
-                  <span>активны</span>
+                  <span>{t("активны")}</span>
                 </div>
               </div>
 
               <div className="admin-health__legend">
                 <div>
                   <span className="admin-health__dot admin-health__dot--active" />
-                  Активные
+                  {t("Активные")}
                   <strong>{dashboard.activeSchoolAccounts}</strong>
                 </div>
                 <div>
                   <span className="admin-health__dot admin-health__dot--blocked" />
-                  Отключённые
+                  {t("Отключённые")}
                   <strong>{dashboard.blockedSchoolAccounts}</strong>
                 </div>
                 <div>
                   <span className="admin-health__dot admin-health__dot--empty" />
-                  Без кабинета
+                  {t("Без кабинета")}
                   <strong>
                     {Math.max(
                       dashboard.schools -
@@ -394,22 +406,22 @@ export function AdminDashboardPage() {
               </div>
 
               <div className="admin-health__subscription-note">
-                <strong>Подписки школ</strong>
+                <strong>{t("Подписки школ")}</strong>
                 <div className="admin-health__subscription-row">
-                  <span>Всего со сроками</span>
+                  <span>{t("Всего со сроками")}</span>
                   <b>{dashboard.subscriptions.total}</b>
                 </div>
                 <div className="admin-health__subscription-row">
-                  <span>Истекают за 30 дней</span>
+                  <span>{t("Истекают за 30 дней")}</span>
                   <b>{dashboard.subscriptions.expiringSoon}</b>
                 </div>
                 <div className="admin-health__subscription-row">
-                  <span>Истекли</span>
+                  <span>{t("Истекли")}</span>
                   <b>{dashboard.subscriptions.expired}</b>
                 </div>
                 {dashboard.subscriptions.startsLater ? (
                   <div className="admin-health__subscription-row">
-                    <span>Ещё не начались</span>
+                    <span>{t("Ещё не начались")}</span>
                     <b>{dashboard.subscriptions.startsLater}</b>
                   </div>
                 ) : null}

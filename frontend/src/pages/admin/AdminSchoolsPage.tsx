@@ -9,6 +9,7 @@ import type {
   AdminSubscriptionArea,
 } from "../../types/admin";
 import type { WorkersPageLimit } from "../../types/school";
+import { useI18n } from "../../i18n/I18nContext";
 
 type CabinetFilter = "all" | AdminSchoolCabinetStatus;
 
@@ -28,6 +29,7 @@ function schoolCountLabel(value: number) {
 }
 
 export function AdminSchoolsPage() {
+  const { language, t } = useI18n();
   const [items, setItems] = useState<AdminSchoolListItem[]>([]);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState<WorkersPageLimit>(20);
@@ -87,7 +89,7 @@ export function AdminSchoolsPage() {
     try {
       await impersonateSchool(targetSchoolId);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось войти как школа");
+      setError(err instanceof Error ? err.message : t("Не удалось войти как школа"));
       setImpersonateId(null);
     }
   }
@@ -96,36 +98,36 @@ export function AdminSchoolsPage() {
     <div className="admin-subscriptions admin-schools">
       <div className="page-header-row admin-subscriptions__header">
         <div>
-          <p className="admin-dashboard__eyebrow">База образовательных организаций</p>
-          <h2 className="page-title">Школы</h2>
+          <p className="admin-dashboard__eyebrow">{t("База образовательных организаций")}</p>
+          <h2 className="page-title">{t("Школы")}</h2>
           <p className="page-subtitle">
-            Все школы платформы: район, логин кабинета и состояние доступа
+            {t("Все школы платформы: район, логин кабинета и состояние доступа")}
           </p>
         </div>
         <div className="admin-subscriptions__header-actions">
           <Link className="btn btn-primary" to="/admin/schools/new">
-            Добавить школу
+            {t("Добавить школу")}
           </Link>
           <span className="admin-subscriptions__total">
-            {total} {schoolCountLabel(total)}
+            {total} {language === "en" ? (total === 1 ? "school" : "schools") : schoolCountLabel(total)}
           </span>
         </div>
       </div>
 
       <section className="admin-subscriptions__filters">
         <label className="admin-subscriptions__search">
-          <span>Поиск</span>
+          <span>{t("Поиск")}</span>
           <input
             className="form-input"
             type="search"
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
-            placeholder="Школа, район или логин"
+            placeholder={t("Школа, район или логин")}
           />
         </label>
 
         <label className="admin-subscriptions__area">
-          <span>Район</span>
+          <span>{t("Район")}</span>
           <select
             className="form-input"
             value={areaId}
@@ -134,7 +136,7 @@ export function AdminSchoolsPage() {
               setPage(1);
             }}
           >
-            <option value={0}>Все районы</option>
+            <option value={0}>{t("Все районы")}</option>
             {areas.map((area) => (
               <option key={area.id} value={area.id}>
                 {area.title}
@@ -144,7 +146,7 @@ export function AdminSchoolsPage() {
         </label>
 
         <label className="admin-subscriptions__status">
-          <span>Кабинет</span>
+          <span>{t("Кабинет")}</span>
           <select
             className="form-input"
             value={cabinetStatus}
@@ -153,33 +155,33 @@ export function AdminSchoolsPage() {
               setPage(1);
             }}
           >
-            <option value="all">Все кабинеты</option>
-            <option value="active">Активные</option>
-            <option value="blocked">Отключённые</option>
-            <option value="none">Без кабинета</option>
+            <option value="all">{t("Все кабинеты")}</option>
+            <option value="active">{t("Активные")}</option>
+            <option value="blocked">{t("Отключённые")}</option>
+            <option value="none">{t("Без кабинета")}</option>
           </select>
         </label>
       </section>
 
-      {error ? <div className="alert alert-error">{error}</div> : null}
+      {error ? <div className="alert alert-error">{t(error)}</div> : null}
 
       <div className="table-wrap admin-subscriptions__table-wrap">
         <table className="data-table admin-subscriptions__table admin-schools__table">
           <thead>
             <tr>
-              <th>№</th>
-              <th>Школа</th>
-              <th>Район</th>
-              <th>Логин</th>
-              <th>Работники</th>
-              <th>Кабинет</th>
+              <th>{t("№")}</th>
+              <th>{t("Школа")}</th>
+              <th>{t("Район")}</th>
+              <th>{t("Логин")}</th>
+              <th>{t("Работники")}</th>
+              <th>{t("Кабинет")}</th>
             </tr>
           </thead>
           <tbody>
             {!loading && items.length === 0 ? (
               <tr>
                 <td colSpan={6} className="admin-subscriptions__empty">
-                  Школы по выбранным условиям не найдены
+                  {t("Школы по выбранным условиям не найдены")}
                 </td>
               </tr>
             ) : null}
@@ -196,7 +198,7 @@ export function AdminSchoolsPage() {
                     </Link>
                   </p>
                 </td>
-                <td>{item.area ?? "Район не указан"}</td>
+                <td>{item.area ?? t("Район не указан")}</td>
                 <td>{item.email ?? "—"}</td>
                 <td>{item.teachersCount}</td>
                 <td>
@@ -210,7 +212,7 @@ export function AdminSchoolsPage() {
                             : "empty"
                       }`}
                     >
-                      {CABINET_LABELS[item.cabinetStatus]}
+                      {t(CABINET_LABELS[item.cabinetStatus])}
                     </span>
                     {item.email ? (
                       <button
@@ -220,8 +222,8 @@ export function AdminSchoolsPage() {
                         onClick={() => void impersonate(item.schoolId)}
                       >
                         {impersonateId === item.schoolId
-                          ? "Вход..."
-                          : "Войти как школа"}
+                          ? t("Вход...")
+                          : t("Войти как школа")}
                       </button>
                     ) : null}
                   </div>
@@ -232,7 +234,7 @@ export function AdminSchoolsPage() {
             {loading ? (
               <tr>
                 <td colSpan={6} className="admin-subscriptions__empty">
-                  Загрузка...
+                  {t("Загрузка...")}
                 </td>
               </tr>
             ) : null}

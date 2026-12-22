@@ -1,0 +1,322 @@
+// Английские переводы. Ключ - исходная русская строка из интерфейса.
+// Если ключа нет, русская версия остаётся как есть.
+export const enMessages: Record<string, string> = {
+  // Общие элементы
+  "Загрузка...": "Loading...",
+  "Ошибка загрузки": "Failed to load",
+  "Ошибка экспорта": "Export failed",
+  "Ошибка входа": "Sign-in failed",
+  "Ошибка запроса": "Request failed",
+  "Повторить": "Try again",
+  "Отмена": "Cancel",
+  "Сохранить": "Save",
+  "Закрыть": "Close",
+  "Язык интерфейса": "Interface language",
+  "Тема оформления": "Appearance theme",
+  "Тема": "Theme",
+  "Авто": "Auto",
+  "Светлая": "Light",
+  "Тёмная": "Dark",
+  "Меню аккаунта": "Account menu",
+  "Сменить пароль": "Change password",
+  "Выйти": "Sign out",
+  "Войти как бухгалтер": "Sign in as accountant",
+  "Техподдержка:": "Support:",
+  "Нужна помощь?": "Need help?",
+  "Школа / Администратор": "School / Administrator",
+  "Продление": "Renewal",
+  "Администратор": "Administrator",
+  "Панель управления платформой": "Platform administration",
+  "Разделы кабинета": "Cabinet sections",
+  "Разделы администратора": "Admin sections",
+  "Методист": "Methodist",
+
+  // Вход
+  "Информационно-аналитическая платформа для оценки и развития педагогов":
+    "An analytics platform for teacher evaluation and professional development",
+  "База педагогов и история оценивания": "Teacher records and evaluation history",
+  "Методическая и комплексная оценка уроков": "Methodological and comprehensive lesson evaluation",
+  "Аналитика, рекомендации и инструменты для работы школы":
+    "Analytics, recommendations and school management tools",
+  "Вход в систему": "Sign in",
+  "Личный кабинет образовательной организации": "School account",
+  "Кабинет методиста": "Methodist account",
+  "Логин (email)": "Email login",
+  "Пароль": "Password",
+  "Введите пароль": "Enter your password",
+  "Показать пароль": "Show password",
+  "Скрыть пароль": "Hide password",
+  "Показать": "Show",
+  "Войти": "Sign in",
+  "Забыли пароль?": "Forgot your password?",
+  "Пароль обновлён. Войдите с новым паролем для этой почты.":
+    "Your password has been updated. Sign in with the new password for this email.",
+  "Неверный логин или пароль": "Incorrect email or password",
+  "Неверный email или пароль": "Incorrect email or password",
+  "Сервер недоступен. Попробуйте позже.": "The server is unavailable. Please try again later.",
+  "Слишком много попыток. Попробуйте позже.": "Too many attempts. Please try again later.",
+
+  // Восстановление доступа
+  "Восстановление доступа к личному кабинету школы": "Restore access to your school account",
+  "Ссылка на почту": "Email link",
+  "Помощь администратора": "Administrator assistance",
+  "Укажите email кабинета - на него придёт одноразовая ссылка для смены пароля.":
+    "Enter your account email to receive a one-time password reset link.",
+  "Укажите email кабинета и телефон для связи. Сотрудник портала свяжется с вами и поможет восстановить доступ.":
+    "Enter your account email and a contact phone number. A support specialist will contact you to restore access.",
+  "Email школы": "School email",
+  "Телефон для связи": "Contact phone number",
+  "Код с картинки": "Verification code",
+  "Код для проверки": "Verification code",
+  "Нет кода": "No code",
+  "Другой код": "New code",
+  "Введите 5 цифр": "Enter 5 digits",
+  "Отправка...": "Sending...",
+  "Отправить ссылку": "Send link",
+  "Отправить обращение": "Send request",
+  "← Вернуться ко входу": "← Back to sign in",
+  "Не удалось загрузить код с картинки": "Could not load the verification code",
+
+  // Оболочка школы
+  "Главная": "Home",
+  "База работников": "Staff records",
+  "Списки": "Teacher lists",
+  "Проект «Анализ урока»": "Lesson Analysis project",
+  "Вакансии": "Vacancies",
+  "Аналитика": "Analytics",
+  "Отзывы и пожелания": "Feedback and suggestions",
+  "Подписка": "Subscription",
+  "Вы вошли как школа": "You are signed in as a school",
+  "Администратор:": "Administrator:",
+  "Возврат...": "Returning...",
+  "Вернуться в админку": "Back to admin",
+  "новых сообщений": "new messages",
+  "скоро": "soon",
+  "Настройки": "Settings",
+
+  // Админ-меню
+  "Школы": "Schools",
+  "Подписки": "Subscriptions",
+  "Продления": "Renewals",
+  "Расчёты": "Settlements",
+  "Отзывы": "Feedback",
+  "Обращения": "Requests",
+  "Заготовки": "Templates",
+  "Логи": "Logs",
+  "Чат поддержки": "Support chat",
+  "Проекты": "Projects",
+  "Методисты": "Methodists",
+  "заявок ожидают подтверждения оплаты": "applications awaiting payment confirmation",
+  "непрочитанных переписок": "unread conversations",
+  "новых обращений": "new requests",
+
+  // Восстановление доступа
+  "Ссылка недействительна": "This link is invalid",
+  "Ошибка смены пароля": "Password change failed",
+  "Создание нового пароля для школы": "Create a new school password",
+  "Новый пароль": "New password",
+  "Школа:": "School:",
+  "Придумайте новый пароль для входа в личный кабинет":
+    "Create a new password to sign in to your account",
+  "Проверка ссылки...": "Checking the link...",
+  "Оставить обращение": "Submit a request",
+  "Открытие страницы не аннулирует ссылку. Она станет недействительной только после успешной смены пароля или истечения срока.":
+    "Opening this page does not invalidate the link. It will expire after a successful password change or when its time runs out.",
+  "Минимум 6 символов": "At least 6 characters",
+  "Подтверждение пароля": "Confirm password",
+  "Повторите пароль": "Repeat the password",
+  "Сохранение...": "Saving...",
+  "Сохранить пароль": "Save password",
+
+  // Главная школы
+  "Личный кабинет школы": "School account",
+  "Добро пожаловать": "Welcome",
+  "Загрузка данных...": "Loading data...",
+  "Учителей в базе": "Teachers on record",
+  "Оценок за учебный год": "Evaluations this academic year",
+  "Ещё не оценивались": "Not yet evaluated",
+  "Требуют внимания": "Needs attention",
+  "последняя оценка ниже 50%": "latest evaluation below 50%",
+  "Быстрые действия": "Quick actions",
+  "Провести оценивание": "Evaluate a lesson",
+  "Добавить учителя": "Add a teacher",
+  "Открыть списки": "Open teacher lists",
+  "Посмотреть аналитику": "View analytics",
+  "Новости и обновления": "News and updates",
+  "Здесь появляются новые возможности кабинета и планы развития.":
+    "New cabinet features and development plans appear here.",
+  "Новое": "New",
+  "Проведённые оценки по годам": "Evaluations by year",
+  "Статистика оценок уроков за последние три года":
+    "Lesson evaluation statistics for the last three years",
+  "Впервые в кабинете? Короткая инструкция поможет пройти первые шаги.":
+    "New here? A short guide will help you get started.",
+  "Открыть инструкцию": "Open the guide",
+  "Скрыть": "Hide",
+  "н/д": "N/A",
+  "Для договора не хватает данных директора.":
+    "Director details are missing for the contract.",
+  "Заполнить данные": "Fill in details",
+  "Подписка действует до": "Subscription is valid until",
+  "конца текущего срока": "the end of the current term",
+  "Перейти к продлению": "Renew subscription",
+  "Как работает Таллам": "How Tallam works",
+  "Кабинет помогает школе управлять анализом уроков: добавить учителей, провести оценку по карте и сохранить результат в профиле работника. Дальше оценки и заключения видны в разделе «Аналитика», а списки учителей собираются по нужным условиям.":
+    "The cabinet helps schools manage lesson analysis: add teachers, evaluate a lesson with a card and keep the result in the teacher's profile. Evaluations and conclusions are available in Analytics, and teacher lists can be built from the criteria you need.",
+  "Карты разные по устройству, поэтому результаты не сводятся в одну оценку: методическая и комплексная считаются отдельно. Перед началом оценки проверьте, что у учителя заполнены предметы, от них зависит набор критериев.":
+    "The cards have different structures, so their results are not merged into one score: methodological and comprehensive evaluations are calculated separately. Before evaluating, make sure the teacher's subjects are filled in, because they determine the criteria.",
+  "Карта №1": "Card 1",
+  "Методические компетенции": "Methodological competencies",
+  "Целеполагание, организация деятельности, оценка и рефлексия, информационное обеспечение урока.":
+    "Goal setting, lesson organisation, assessment and reflection, and lesson resources.",
+  "Карта №2": "Card 2",
+  "Комплексная оценка": "Comprehensive evaluation",
+  "Предметные, методические, психолого-педагогические и коммуникативные компетенции.":
+    "Subject, methodological, psychological-pedagogical and communication competencies.",
+  "Пошаговый разбор первых шагов есть в": "A step-by-step guide for your first steps is in",
+  "инструкции для первого входа": "the first-login guide",
+  "Вопрос или пожелание можно отправить в разделе":
+    "You can send a question or suggestion in",
+  "«Отзывы и пожелания»": "Feedback and suggestions",
+  "За содержание и актуальность оценочных карт отвечает ГБУ ДПО «ИРО ЧР».":
+    "The content and currency of the evaluation cards are maintained by the Institute for Educational Development of the Chechen Republic (IRO ChR).",
+
+  // Новости кабинета школы
+  "Октябрь 2026": "October 2026",
+  "Сентябрь 2026": "September 2026",
+  "Скоро": "Coming soon",
+  "новое": "New",
+  "в работе": "In progress",
+  "план": "Planned",
+  "Списки учителей": "Teacher lists",
+  "Готовые списки учителей и собственные подборки по заданным условиям. Данные обновляются автоматически, любой список можно выгрузить в Excel.":
+    "Ready-made teacher lists and custom selections by chosen criteria. Data updates automatically and any list can be exported to Excel.",
+  "Раздел «Аналитика»": "Analytics section",
+  "В кабинете школы появился раздел «Аналитика»: средний результат школы, динамика по проведённым оценкам, средние показатели по разделам карты и распределение учителей. Методическая и комплексная карты считаются раздельно, данные можно смотреть по учебным годам. В профиле учителя появилась вкладка «Аналитика» с его личной динамикой, сильными сторонами и зонами развития. Раздел справочный: рейтинги учителей и школ система не строит.":
+    "A new Analytics section shows the school's average result, evaluation trends, average scores by card section and teacher distribution. Methodological and comprehensive cards are calculated separately, and data can be viewed by academic year. Teacher profiles now include an Analytics tab with personal trends, strengths and areas for development. The section is for reference only: the system does not rank teachers or schools.",
+  "Отправка оценки учителю": "Sending an evaluation to a teacher",
+  "Готовую оценку урока можно отправить учителю на электронную почту. В письме краткий итог и методические рекомендации.":
+    "A completed lesson evaluation can be sent to the teacher by email. The message includes a short summary and methodological recommendations.",
+  "Раздел «Вакансии»": "Vacancies section",
+  "Школа может опубликовать вакансию и посмотреть предложения других школ. Вакансии видны только пользователям системы «Таллам» и не публикуются в открытом доступе.":
+    "Schools can publish vacancies and see openings from other schools. Vacancies are visible only to Tallam users and are not published publicly.",
+  "Собственные карты анализа": "Custom evaluation cards",
+  "У школы появится возможность создавать собственные карты анализа для оценивания своих учителей.":
+    "Schools will be able to create their own evaluation cards for their teachers.",
+  "Комментарии к оценке урока": "Lesson evaluation comments",
+  "К карте анализа можно добавить комментарий оценивающего. Он открывается на странице просмотра и входит в методические рекомендации.":
+    "An evaluator comment can be added to an evaluation card. It is shown on the review page and included in the methodological recommendations.",
+  "Готовим отдельный кабинет для муниципальных и региональных методистов: обзор школ и результаты анализа.":
+    "A dedicated cabinet for district and regional methodists is in development, with a school overview and evaluation results.",
+
+  // Уведомление об обновлении и контакты
+  "Доступна новая версия": "A new version is available",
+  "Платформа Tallam обновлена. Если вы нашли проблему или ошибку, сообщите об этом в разделе":
+    "Tallam has been updated. If you found a problem or error, please report it in",
+  "Контакты": "Contacts",
+  "Контакты поддержки": "Support contacts",
+  "Договор, оплата и бухгалтерия ИРО ЧР": "Contracts, payments and IRO ChR accounting",
+  "Все вопросы по договору, деталям оплаты и расчётам направляйте сюда.":
+    "Send all questions about contracts, payment details and settlements here.",
+  "Технические вопросы": "Technical issues",
+  "По ошибкам, входу и работе платформы пишите в Telegram.":
+    "Report errors, sign-in problems and platform issues via Telegram.",
+
+  // Админка: дашборд
+  "Обзор платформы": "Platform overview",
+  "Ключевые показатели Tallam на текущий момент": "Current Tallam key metrics",
+  "Готовим файл...": "Preparing file...",
+  "Скачать резервную копию БД": "Download database backup",
+  "Загружаем данные платформы...": "Loading platform data...",
+  "Основная статистика": "Key statistics",
+  "Школ в системе": "Schools on the platform",
+  "активных кабинетов": "active accounts",
+  "Сейчас в кабинетах": "Online now",
+  "Школы с активностью за 5 минут": "Schools active in the last 5 minutes",
+  "Учителей": "Teachers",
+  "Во всех школах": "Across all schools",
+  "Всего: {count}": "Total: {count}",
+  "Оценок за {year}": "Evaluations in {year}",
+  "Методистов": "Methodists",
+  "Рабочих аккаунтов": "Active accounts",
+  "Проектов": "Projects",
+  "Без служебного проекта": "Excluding the service project",
+  "Активных подписок": "Active subscriptions",
+  "Истекают за 30 дней: {count}": "Expiring within 30 days: {count}",
+  "Посещения кабинетов": "Cabinet visits",
+  "Один заход: школа открыла кабинет в этот день. Повторные обновления страницы в тот же день не считаются отдельно.":
+    "One visit means a school opened its cabinet that day. Repeated page refreshes on the same day are not counted separately.",
+  "Сегодня": "Today",
+  "Неделя": "Week",
+  "Месяц": "Month",
+  "Школы за этот месяц": "Schools this month",
+  "Районы за этот месяц": "Districts this month",
+  "Пока нет заходов. Цифры появятся, когда школы откроют кабинет.":
+    "There are no visits yet. Figures will appear when schools open their cabinets.",
+  "Районы появятся вместе с заходами.": "Districts will appear once there are visits.",
+  "Последние школы в базе": "Recent schools",
+  "Пять последних записей по идентификатору": "Five most recent records by ID",
+  "Все школы": "All schools",
+  "Дополнительные данные не указаны": "No additional details",
+  "Школы пока не добавлены": "No schools yet",
+  "Состояние кабинетов": "Account status",
+  "Доля школ с активным доступом": "Share of schools with active access",
+  "активны": "active",
+  "Активные": "Active",
+  "Отключённые": "Disabled",
+  "Без кабинета": "No account",
+  "Подписки школ": "School subscriptions",
+  "Всего со сроками": "With subscription dates",
+  "Истекают за 30 дней": "Expiring within 30 days",
+  "Истекли": "Expired",
+  "Ещё не начались": "Not yet started",
+  "Активен": "Active",
+  "Отключён": "Disabled",
+  "Нет кабинета": "No account",
+  "Файл готовится и появится в загрузках браузера. Это может занять одну-две минуты.":
+    "The file is being prepared and will appear in your browser downloads. This may take one or two minutes.",
+
+  // Пагинация и список школ админки
+  "Показывать по": "Rows per page",
+  "Нет записей": "No records",
+  "Показано {from}–{to} из {total}": "Showing {from}-{to} of {total}",
+  "Назад": "Back",
+  "Вперёд": "Next",
+  "База образовательных организаций": "Educational institutions database",
+  "Все школы платформы: район, логин кабинета и состояние доступа":
+    "All schools on the platform: district, account login and access status",
+  "Добавить школу": "Add school",
+  "Поиск": "Search",
+  "Школа, район или логин": "School, district or login",
+  "Район": "District",
+  "Все районы": "All districts",
+  "Кабинет": "Account",
+  "Все кабинеты": "All accounts",
+  "Школы по выбранным условиям не найдены": "No schools match the selected filters",
+  "Район не указан": "District not specified",
+  "Войти как школа": "Sign in as school",
+  "Вход...": "Signing in...",
+  "Не удалось войти как школа": "Could not sign in as school",
+  "Школа": "School",
+  "Логин": "Login",
+  "Работники": "Staff",
+  "№": "No.",
+
+  // Серверные сообщения авторизации
+  "Укажите логин, пароль и тип аккаунта": "Enter your login, password and account type",
+  "Пароль успешно изменён. Теперь вы можете войти.": "Your password has been changed. You can now sign in.",
+  "Укажите корректный email школы": "Enter a valid school email",
+  "Такого email нет в базе. Свяжитесь с администрацией Tallam.":
+    "This email is not in the database. Contact the Tallam administration.",
+  "Кабинет школы сейчас недоступен. Свяжитесь с администрацией Tallam.":
+    "The school account is currently unavailable. Contact the Tallam administration.",
+  "Ссылка для смены пароля отправлена на указанный email. Проверьте почту и папку «Спам».":
+    "A password reset link has been sent to the specified email. Check your inbox and Spam folder.",
+  "Если такой email зарегистрирован, мы отправили на него ссылку для смены пароля. Проверьте почту и папку «Спам».":
+    "If this email is registered, we have sent it a password reset link. Check your inbox and Spam folder.",
+  "Обращение принято. Сотрудник портала свяжется с вами по указанному телефону.":
+    "Your request has been received. A support specialist will contact you at the phone number provided.",
+  "Пароль должен содержать не менее 6 символов": "The password must be at least 6 characters long",
+  "Укажите пароль и подтверждение": "Enter the password and its confirmation",
+  "Пароли не совпадают": "The passwords do not match",
+};

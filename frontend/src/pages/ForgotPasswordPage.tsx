@@ -1,8 +1,11 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
+import { useI18n } from "../i18n/I18nContext";
+import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
 
 export function ForgotPasswordPage() {
+  const { t } = useI18n();
   const [mode, setMode] = useState<"email" | "admin">("email");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -24,7 +27,7 @@ export function ForgotPasswordPage() {
       setCaptchaSvg(captcha.imageSvg);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Не удалось загрузить код с картинки",
+        err instanceof Error ? err.message : t("Не удалось загрузить код с картинки"),
       );
     } finally {
       setCaptchaLoading(false);
@@ -63,7 +66,7 @@ export function ForgotPasswordPage() {
       setCaptchaAnswer("");
       await loadCaptcha();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Ошибка запроса");
+      setError(err instanceof Error ? err.message : t("Ошибка запроса"));
       await loadCaptcha();
     } finally {
       setSubmitting(false);
@@ -76,7 +79,7 @@ export function ForgotPasswordPage() {
         <h1 className="auth-brand__logo">Tallam</h1>
         <div className="auth-brand__line" />
         <p className="auth-brand__tagline">
-          Восстановление доступа к личному кабинету школы
+          {t("Восстановление доступа к личному кабинету школы")}
         </p>
       </aside>
 
@@ -86,7 +89,10 @@ export function ForgotPasswordPage() {
         </div>
 
         <div className="auth-card">
-          <h2 className="auth-card__title">Забыли пароль?</h2>
+          <div className="auth-language">
+            <LanguageSwitcher />
+          </div>
+          <h2 className="auth-card__title">{t("Забыли пароль?")}</h2>
           <div className="auth-forgot-tabs">
             <button
               type="button"
@@ -97,7 +103,7 @@ export function ForgotPasswordPage() {
                 setMessage("");
               }}
             >
-              Ссылка на почту
+              {t("Ссылка на почту")}
             </button>
             <button
               type="button"
@@ -108,22 +114,22 @@ export function ForgotPasswordPage() {
                 setMessage("");
               }}
             >
-              Помощь администратора
+              {t("Помощь администратора")}
             </button>
           </div>
           <p className="auth-card__subtitle">
             {mode === "email"
-              ? "Укажите email кабинета - на него придёт одноразовая ссылка для смены пароля."
-              : "Укажите email кабинета и телефон для связи. Сотрудник портала свяжется с вами и поможет восстановить доступ."}
+              ? t("Укажите email кабинета - на него придёт одноразовая ссылка для смены пароля.")
+              : t("Укажите email кабинета и телефон для связи. Сотрудник портала свяжется с вами и поможет восстановить доступ.")}
           </p>
 
           <form onSubmit={handleSubmit}>
-            {error ? <div className="alert alert-error">{error}</div> : null}
-            {message ? <div className="alert alert-success">{message}</div> : null}
+            {error ? <div className="alert alert-error">{t(error)}</div> : null}
+            {message ? <div className="alert alert-success">{t(message)}</div> : null}
 
             <div className="form-group">
               <label className="form-label" htmlFor="email">
-                Email школы
+                {t("Email школы")}
               </label>
               <input
                 id="email"
@@ -141,7 +147,7 @@ export function ForgotPasswordPage() {
             {mode === "admin" ? (
               <div className="form-group">
                 <label className="form-label" htmlFor="phone">
-                  Телефон для связи
+                  {t("Телефон для связи")}
                 </label>
                 <input
                   id="phone"
@@ -170,19 +176,19 @@ export function ForgotPasswordPage() {
 
             <div className="form-group">
               <label className="form-label" htmlFor="captcha">
-                Код с картинки
+                {t("Код с картинки")}
               </label>
               <div className="auth-captcha">
                 <div className="auth-captcha__image">
                   {captchaSvg ? (
                     <img
                       src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(captchaSvg)}`}
-                      alt="Код для проверки"
+                      alt={t("Код для проверки")}
                       width={168}
                       height={52}
                     />
                   ) : (
-                    <span>{captchaLoading ? "Загрузка..." : "Нет кода"}</span>
+                    <span>{captchaLoading ? t("Загрузка...") : t("Нет кода")}</span>
                   )}
                 </div>
                 <button
@@ -191,7 +197,7 @@ export function ForgotPasswordPage() {
                   onClick={() => void loadCaptcha()}
                   disabled={captchaLoading}
                 >
-                  Другой код
+                  {t("Другой код")}
                 </button>
               </div>
               <input
@@ -199,7 +205,7 @@ export function ForgotPasswordPage() {
                 className="form-input"
                 inputMode="numeric"
                 autoComplete="off"
-                placeholder="Введите 5 цифр"
+                placeholder={t("Введите 5 цифр")}
                 value={captchaAnswer}
                 onChange={(event) => setCaptchaAnswer(event.target.value)}
                 maxLength={5}
@@ -209,15 +215,15 @@ export function ForgotPasswordPage() {
 
             <button className="btn btn-primary" type="submit" disabled={submitting}>
               {submitting
-                ? "Отправка..."
+                ? t("Отправка...")
                 : mode === "email"
-                  ? "Отправить ссылку"
-                  : "Отправить обращение"}
+                  ? t("Отправить ссылку")
+                  : t("Отправить обращение")}
             </button>
           </form>
 
           <p className="auth-card__support">
-            <Link to="/auth">← Вернуться ко входу</Link>
+            <Link to="/auth">{t("← Вернуться ко входу")}</Link>
           </p>
         </div>
       </section>

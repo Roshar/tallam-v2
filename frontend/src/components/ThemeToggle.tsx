@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useI18n } from "../i18n/I18nContext";
 import {
   getThemePreference,
   setThemePreference,
@@ -6,6 +7,7 @@ import {
 } from "../theme/evening";
 
 export function ThemeToggle() {
+  const { t } = useI18n();
   const [preference, setPreference] = useState<ThemePreference>(() =>
     getThemePreference(),
   );
@@ -21,8 +23,8 @@ export function ThemeToggle() {
   }, []);
 
   return (
-    <label className="theme-toggle" title="Тема оформления">
-      <span className="theme-toggle__label">Тема</span>
+    <label className="theme-toggle" title={t("Тема оформления")}>
+      <span className="theme-toggle__label">{t("Тема")}</span>
       <select
         className="theme-toggle__select"
         value={preference}
@@ -32,9 +34,9 @@ export function ThemeToggle() {
           setPreference(next);
         }}
       >
-        <option value="auto">Авто</option>
-        <option value="light">Светлая</option>
-        <option value="dark">Тёмная</option>
+        <option value="auto">{t("Авто")}</option>
+        <option value="light">{t("Светлая")}</option>
+        <option value="dark">{t("Тёмная")}</option>
       </select>
     </label>
   );

@@ -1,11 +1,14 @@
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { schoolLandingPath } from "../api/client";
 import { useAuth } from "../context/AuthContext";
+import { useI18n } from "../i18n/I18nContext";
+import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
 
 type Tab = "school" | "methodist";
 
 export function LoginPage() {
+  const { t } = useI18n();
   const { user, loading, login } = useAuth();
   const [searchParams] = useSearchParams();
   const initialEmail = searchParams.get("email") ?? "";
@@ -16,13 +19,9 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const successText = useMemo(
-    () =>
-      passwordUpdated
-        ? "Пароль обновлён. Войдите с новым паролем для этой почты."
-        : "",
-    [passwordUpdated],
-  );
+  const successText = passwordUpdated
+    ? t("Пароль обновлён. Войдите с новым паролем для этой почты.")
+    : "";
 
   if (!loading && user) {
     if (user.accountType === "admin") {
@@ -53,7 +52,7 @@ export function LoginPage() {
     try {
       await login(nextEmail, nextPassword, tab);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Ошибка входа");
+      setError(err instanceof Error ? err.message : t("Ошибка входа"));
     } finally {
       setSubmitting(false);
     }
@@ -65,12 +64,12 @@ export function LoginPage() {
         <h1 className="auth-brand__logo">Tallam</h1>
         <div className="auth-brand__line" />
         <p className="auth-brand__tagline">
-          Информационно-аналитическая платформа для оценки и развития педагогов
+          {t("Информационно-аналитическая платформа для оценки и развития педагогов")}
         </p>
         <ul className="auth-brand__features">
-          <li>База педагогов и история оценивания</li>
-          <li>Методическая и комплексная оценка уроков</li>
-          <li>Аналитика, рекомендации и инструменты для работы школы</li>
+          <li>{t("База педагогов и история оценивания")}</li>
+          <li>{t("Методическая и комплексная оценка уроков")}</li>
+          <li>{t("Аналитика, рекомендации и инструменты для работы школы")}</li>
         </ul>
       </aside>
 
@@ -80,11 +79,14 @@ export function LoginPage() {
         </div>
 
         <div className="auth-card">
-          <h2 className="auth-card__title">Вход в систему</h2>
+          <div className="auth-language">
+            <LanguageSwitcher />
+          </div>
+          <h2 className="auth-card__title">{t("Вход в систему")}</h2>
           <p className="auth-card__subtitle">
             {tab === "school"
-              ? "Личный кабинет образовательной организации"
-              : "Кабинет методиста"}
+              ? t("Личный кабинет образовательной организации")
+              : t("Кабинет методиста")}
           </p>
 
           <div className="segmented-tabs" role="tablist">
@@ -95,7 +97,7 @@ export function LoginPage() {
               className={`segmented-tabs__btn${tab === "school" ? " active" : ""}`}
               onClick={() => setTab("school")}
             >
-              Школа
+              {t("Школа")}
             </button>
             <button
               type="button"
@@ -104,7 +106,7 @@ export function LoginPage() {
               className={`segmented-tabs__btn${tab === "methodist" ? " active" : ""}`}
               onClick={() => setTab("methodist")}
             >
-              Методист
+              {t("Методист")}
             </button>
           </div>
 
@@ -112,11 +114,11 @@ export function LoginPage() {
             {successText ? (
               <div className="alert alert-success">{successText}</div>
             ) : null}
-            {error ? <div className="alert alert-error">{error}</div> : null}
+            {error ? <div className="alert alert-error">{t(error)}</div> : null}
 
             <div className="form-group">
               <label className="form-label" htmlFor="email">
-                Логин (email)
+                {t("Логин (email)")}
               </label>
               <input
                 id="email"
@@ -133,7 +135,7 @@ export function LoginPage() {
 
             <div className="form-group">
               <label className="form-label" htmlFor="password">
-                Пароль
+                {t("Пароль")}
               </label>
               <div className="form-input-wrap">
                 <input
@@ -141,7 +143,7 @@ export function LoginPage() {
                   className="form-input"
                   type={showPassword ? "text" : "password"}
                   name="password"
-                  placeholder="Введите пароль"
+                  placeholder={t("Введите пароль")}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="current-password"
@@ -151,26 +153,26 @@ export function LoginPage() {
                   type="button"
                   className="form-input-toggle"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
+                  aria-label={showPassword ? t("Скрыть пароль") : t("Показать пароль")}
                 >
-                  {showPassword ? "Скрыть" : "Показать"}
+                  {showPassword ? t("Скрыть") : t("Показать")}
                 </button>
               </div>
             </div>
 
             <button className="btn btn-primary" type="submit" disabled={submitting}>
-              {submitting ? "Вход..." : "Войти"}
+              {submitting ? t("Вход...") : t("Войти")}
             </button>
 
             {tab === "school" ? (
               <p className="auth-forgot-link">
-                <Link to="/auth/forgot">Забыли пароль?</Link>
+                <Link to="/auth/forgot">{t("Забыли пароль?")}</Link>
               </p>
             ) : null}
           </form>
 
           <p className="auth-card__support">
-            Нужна помощь?{" "}
+            {t("Нужна помощь?")}{" "}
             <a href="mailto:webrush@mail.ru">webrush@mail.ru</a>
           </p>
         </div>

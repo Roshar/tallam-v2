@@ -6,6 +6,7 @@ import { ProfileMenu } from "./ProfileMenu";
 import { useSchool } from "../context/SchoolContext";
 import { isAiAssistantEnabled } from "../config/aiAssistant";
 import { CabinetChat } from "./CabinetChat";
+import { useI18n } from "../i18n/I18nContext";
 
 export const SCHOOL_MENU = [
   { id: "home", label: "Главная", to: "/school/cabinet" },
@@ -38,6 +39,7 @@ export function SchoolCabinetLayout({
   onLogout,
   children,
 }: SchoolCabinetLayoutProps) {
+  const { language, t } = useI18n();
   const { profile } = useSchool();
   const { user, stopImpersonation } = useAuth();
   const location = useLocation();
@@ -116,14 +118,14 @@ export function SchoolCabinetLayout({
         <div className="impersonation-banner">
           <div className="page-container impersonation-banner__inner">
             <p>
-              Вы вошли как школа
+              {t("Вы вошли как школа")}
               {profile?.schoolName ? (
                 <>
                   {" "}
                   <strong>{profile.schoolName}</strong>
                 </>
               ) : null}
-              . Администратор: {user?.impersonatedBy?.email}
+              . {t("Администратор:")} {user?.impersonatedBy?.email}
             </p>
             <button
               className="btn btn-ghost"
@@ -131,7 +133,7 @@ export function SchoolCabinetLayout({
               disabled={stopping}
               onClick={() => void handleStopImpersonation()}
             >
-              {stopping ? "Возврат..." : "Вернуться в админку"}
+              {stopping ? t("Возврат...") : t("Вернуться в админку")}
             </button>
           </div>
         </div>
@@ -147,7 +149,7 @@ export function SchoolCabinetLayout({
                 ) : null}
               </div>
               <span className="cabinet-nav__badge">
-                {billingOnly ? "Продление" : "Школа"}
+                {t(billingOnly ? "Продление" : "Школа")}
               </span>
             </div>
             <div className="cabinet-nav__user">
@@ -162,7 +164,7 @@ export function SchoolCabinetLayout({
           </div>
         </nav>
 
-        <nav className="cabinet-tabs" aria-label="Разделы кабинета">
+        <nav className="cabinet-tabs" aria-label={t("Разделы кабинета")}>
           <div className="cabinet-tabs__inner page-container">
             <ul className="cabinet-menu">
               {menu.map((item) => (
@@ -174,11 +176,11 @@ export function SchoolCabinetLayout({
                       `cabinet-menu__item${isActive ? " active" : ""}`
                     }
                   >
-                    {item.label}
+                    {t(item.label)}
                     {item.id === "feedback" && unreadFeedback > 0 ? (
                       <span
                         className="cabinet-menu__badge"
-                        aria-label={`${unreadFeedback} новых сообщений`}
+                        aria-label={`${unreadFeedback} ${t("новых сообщений")}`}
                       >
                         {unreadFeedback > 99 ? "99+" : unreadFeedback}
                       </span>
@@ -197,12 +199,12 @@ export function SchoolCabinetLayout({
         </div>
       </main>
 
-      <CabinetChat enabled={aiEnabled} />
+      <CabinetChat enabled={aiEnabled && language === "ru"} />
 
       <footer className="site-footer">
         <div className="site-footer__inner page-container">
           <div>
-            <span>Техподдержка: </span>
+            <span>{t("Техподдержка:")} </span>
             <a href="mailto:webrush@mail.ru">webrush@mail.ru</a>
           </div>
           <div>© 2020–2026, Tallam</div>

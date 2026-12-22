@@ -1,4 +1,5 @@
 import type { WorkersPageLimit } from "../types/school";
+import { useI18n } from "../i18n/I18nContext";
 
 const PAGE_SIZE_OPTIONS: WorkersPageLimit[] = [20, 50, 100];
 
@@ -30,6 +31,7 @@ export function TablePagination({
   onLimitChange,
   disabled = false,
 }: TablePaginationProps) {
+  const { t } = useI18n();
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const from = total === 0 ? 0 : (page - 1) * limit + 1;
   const to = Math.min(page * limit, total);
@@ -38,7 +40,7 @@ export function TablePagination({
   return (
     <div className="table-pagination">
       <div className="table-pagination__size">
-        <label htmlFor="workers-page-size">Показывать по</label>
+        <label htmlFor="workers-page-size">{t("Показывать по")}</label>
         <select
           id="workers-page-size"
           className="table-pagination__select"
@@ -58,8 +60,8 @@ export function TablePagination({
 
       <p className="table-pagination__info">
         {total === 0
-          ? "Нет записей"
-          : `Показано ${from}–${to} из ${total}`}
+          ? t("Нет записей")
+          : t("Показано {from}–{to} из {total}", { from, to, total })}
       </p>
 
       <div className="table-pagination__controls">
@@ -69,7 +71,7 @@ export function TablePagination({
           disabled={disabled || page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
-          Назад
+          {t("Назад")}
         </button>
 
         {pageNumbers.map((pageNumber, index) => {
@@ -101,7 +103,7 @@ export function TablePagination({
           disabled={disabled || page >= totalPages}
           onClick={() => onPageChange(page + 1)}
         >
-          Вперёд
+          {t("Вперёд")}
         </button>
       </div>
     </div>

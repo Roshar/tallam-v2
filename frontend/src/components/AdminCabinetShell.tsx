@@ -3,6 +3,7 @@ import { Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { api, schoolLandingPath } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { ProfileMenu } from "./ProfileMenu";
+import { useI18n } from "../i18n/I18nContext";
 
 const ADMIN_MENU = [
   { label: "Главная", to: "/admin/cabinet", enabled: true },
@@ -21,6 +22,7 @@ const ADMIN_MENU = [
 ] as const;
 
 export function AdminCabinetShell() {
+  const { t } = useI18n();
   const { user, loading, logout, impersonateAccountant } = useAuth();
   const location = useLocation();
   const [accountantLoading, setAccountantLoading] = useState(false);
@@ -104,7 +106,7 @@ export function AdminCabinetShell() {
   }, [location.pathname]);
 
   if (loading) {
-    return <div className="loading-state">Загрузка...</div>;
+    return <div className="loading-state">{t("Загрузка...")}</div>;
   }
 
   if (!user) {
@@ -131,15 +133,15 @@ export function AdminCabinetShell() {
             <div className="cabinet-nav__brand">
               <div>
                 <h1 className="cabinet-nav__logo">Tallam</h1>
-                <p className="cabinet-nav__school">Панель управления платформой</p>
+                <p className="cabinet-nav__school">{t("Панель управления платформой")}</p>
               </div>
-              <span className="cabinet-nav__badge">Администратор</span>
+              <span className="cabinet-nav__badge">{t("Администратор")}</span>
             </div>
 
             <div className="cabinet-nav__user">
               <span className="cabinet-nav__email">{user.email}</span>
               <ProfileMenu
-                name="Администратор"
+                name={t("Администратор")}
                 email={user.email}
                 onLogout={() => void logout()}
                 accountantLoading={accountantLoading}
@@ -149,7 +151,7 @@ export function AdminCabinetShell() {
           </div>
         </nav>
 
-        <nav className="cabinet-tabs" aria-label="Разделы администратора">
+        <nav className="cabinet-tabs" aria-label={t("Разделы администратора")}>
           <div className="cabinet-tabs__inner page-container">
             <ul className="cabinet-menu">
               {ADMIN_MENU.map((item) => (
@@ -161,11 +163,11 @@ export function AdminCabinetShell() {
                         `cabinet-menu__item${isActive ? " active" : ""}`
                       }
                     >
-                      {item.label}
+                      {t(item.label)}
                       {item.to === "/admin/renewals" && renewalQueue > 0 ? (
                         <span
                           className="cabinet-menu__badge"
-                          aria-label={`${renewalQueue} заявок ожидают подтверждения оплаты`}
+                          aria-label={`${renewalQueue} ${t("заявок ожидают подтверждения оплаты")}`}
                         >
                           {renewalQueue > 99 ? "99+" : renewalQueue}
                         </span>
@@ -173,7 +175,7 @@ export function AdminCabinetShell() {
                       {item.to === "/admin/feedback" && feedbackUnread > 0 ? (
                         <span
                           className="cabinet-menu__badge"
-                          aria-label={`${feedbackUnread} непрочитанных переписок`}
+                          aria-label={`${feedbackUnread} ${t("непрочитанных переписок")}`}
                         >
                           {feedbackUnread > 99 ? "99+" : feedbackUnread}
                         </span>
@@ -181,7 +183,7 @@ export function AdminCabinetShell() {
                       {item.to === "/admin/recovery" && recoveryUnread > 0 ? (
                         <span
                           className="cabinet-menu__badge"
-                          aria-label={`${recoveryUnread} новых обращений`}
+                          aria-label={`${recoveryUnread} ${t("новых обращений")}`}
                         >
                           {recoveryUnread > 99 ? "99+" : recoveryUnread}
                         </span>
@@ -189,8 +191,8 @@ export function AdminCabinetShell() {
                     </NavLink>
                   ) : (
                     <span className="cabinet-menu__item admin-menu__disabled">
-                      {item.label}
-                      <span className="cabinet-menu__soon">скоро</span>
+                      {t(item.label)}
+                      <span className="cabinet-menu__soon">{t("скоро")}</span>
                     </span>
                   )}
                 </li>
@@ -209,7 +211,7 @@ export function AdminCabinetShell() {
       <footer className="site-footer">
         <div className="site-footer__inner page-container">
           <div>
-            <span>Техподдержка: </span>
+            <span>{t("Техподдержка:")} </span>
             <a href="mailto:webrush@mail.ru">webrush@mail.ru</a>
           </div>
           <div>© 2020–2026, Tallam</div>

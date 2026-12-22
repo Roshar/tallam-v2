@@ -1,8 +1,11 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api/client";
+import { useI18n } from "../i18n/I18nContext";
+import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
 
 export function ResetPasswordPage() {
+  const { t } = useI18n();
   const { token = "" } = useParams();
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
@@ -20,7 +23,7 @@ export function ResetPasswordPage() {
     if (!token) {
       setChecking(false);
       setTokenValid(false);
-      setTokenError("Ссылка недействительна");
+      setTokenError(t("Ссылка недействительна"));
       return;
     }
 
@@ -48,7 +51,7 @@ export function ResetPasswordPage() {
       setMessage(result.message);
       setTimeout(() => navigate("/auth"), 2500);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Ошибка смены пароля");
+      setError(err instanceof Error ? err.message : t("Ошибка смены пароля"));
     } finally {
       setSubmitting(false);
     }
@@ -60,7 +63,7 @@ export function ResetPasswordPage() {
         <h1 className="auth-brand__logo">Tallam</h1>
         <div className="auth-brand__line" />
         <p className="auth-brand__tagline">
-          Создание нового пароля для школы
+          {t("Создание нового пароля для школы")}
           {schoolName ? `: ${schoolName}` : ""}
         </p>
       </aside>
@@ -71,26 +74,29 @@ export function ResetPasswordPage() {
         </div>
 
         <div className="auth-card">
-          <h2 className="auth-card__title">Новый пароль</h2>
+          <div className="auth-language">
+            <LanguageSwitcher />
+          </div>
+          <h2 className="auth-card__title">{t("Новый пароль")}</h2>
           <p className="auth-card__subtitle">
             {schoolName ? (
               <>
-                Школа: <strong>{schoolName}</strong>
+                {t("Школа:")} <strong>{schoolName}</strong>
                 <br />
               </>
             ) : null}
-            Придумайте новый пароль для входа в личный кабинет
+            {t("Придумайте новый пароль для входа в личный кабинет")}
           </p>
 
           {checking ? (
-            <p className="auth-card__subtitle">Проверка ссылки...</p>
+            <p className="auth-card__subtitle">{t("Проверка ссылки...")}</p>
           ) : null}
 
           {!checking && !tokenValid ? (
             <>
-              <div className="alert alert-error">{tokenError}</div>
+              <div className="alert alert-error">{t(tokenError)}</div>
               <p className="auth-card__support">
-                <Link to="/auth/forgot">Оставить обращение</Link>
+                <Link to="/auth/forgot">{t("Оставить обращение")}</Link>
               </p>
             </>
           ) : null}
@@ -98,26 +104,24 @@ export function ResetPasswordPage() {
           {!checking && tokenValid ? (
             <>
               <p className="auth-card__support">
-                Открытие страницы не аннулирует ссылку. Она станет
-                недействительной только после успешной смены пароля или
-                истечения срока.
+                {t("Открытие страницы не аннулирует ссылку. Она станет недействительной только после успешной смены пароля или истечения срока.")}
               </p>
               <form onSubmit={handleSubmit}>
-                {error ? <div className="alert alert-error">{error}</div> : null}
+                {error ? <div className="alert alert-error">{t(error)}</div> : null}
                 {message ? (
-                  <div className="alert alert-success">{message}</div>
+                  <div className="alert alert-success">{t(message)}</div>
                 ) : null}
 
                 <div className="form-group">
                   <label className="form-label" htmlFor="password">
-                    Новый пароль
+                    {t("Новый пароль")}
                   </label>
                   <div className="form-input-wrap">
                     <input
                       id="password"
                       className="form-input"
                       type={showPassword ? "text" : "password"}
-                      placeholder="Минимум 6 символов"
+                      placeholder={t("Минимум 6 символов")}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       autoComplete="new-password"
@@ -129,20 +133,20 @@ export function ResetPasswordPage() {
                       className="form-input-toggle"
                       onClick={() => setShowPassword((v) => !v)}
                     >
-                      {showPassword ? "Скрыть" : "Показать"}
+                      {showPassword ? t("Скрыть") : t("Показать")}
                     </button>
                   </div>
                 </div>
 
                 <div className="form-group">
                   <label className="form-label" htmlFor="confirmPassword">
-                    Подтверждение пароля
+                    {t("Подтверждение пароля")}
                   </label>
                   <input
                     id="confirmPassword"
                     className="form-input"
                     type={showPassword ? "text" : "password"}
-                    placeholder="Повторите пароль"
+                    placeholder={t("Повторите пароль")}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     autoComplete="new-password"
@@ -156,7 +160,7 @@ export function ResetPasswordPage() {
                   type="submit"
                   disabled={submitting}
                 >
-                  {submitting ? "Сохранение..." : "Сохранить пароль"}
+                  {submitting ? t("Сохранение...") : t("Сохранить пароль")}
                 </button>
               </form>
             </>
@@ -164,7 +168,7 @@ export function ResetPasswordPage() {
 
           {!checking && tokenValid && !message ? (
             <p className="auth-card__support">
-              <Link to="/auth">← Вернуться ко входу</Link>
+              <Link to="/auth">{t("← Вернуться ко входу")}</Link>
             </p>
           ) : null}
         </div>

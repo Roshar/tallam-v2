@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { I18nProvider } from "./i18n/I18nContext";
 import { AdminCabinetShell } from "./components/AdminCabinetShell";
 import { SchoolCabinetShell } from "./components/SchoolCabinetShell";
 import { LoginPage } from "./pages/LoginPage";
@@ -64,14 +65,16 @@ import "./styles/admin-ai.css";
 import "./styles/admin-templates.css";
 import "./styles/cabinet-chat.css";
 import "./styles/theme.css";
+import "./styles/i18n.css";
 import { useEveningTheme } from "./hooks/useEveningTheme";
 
 export default function App() {
   useEveningTheme();
 
   return (
-    <AuthProvider>
-      <BrowserRouter>
+    <I18nProvider>
+      <AuthProvider>
+        <BrowserRouter>
         <Routes>
           <Route path="/" element={<Navigate to="/auth" replace />} />
           <Route path="/auth" element={<LoginPage />} />
@@ -155,8 +158,9 @@ export default function App() {
           </Route>
 
           <Route path="*" element={<Navigate to="/auth" replace />} />
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </I18nProvider>
   );
 }
