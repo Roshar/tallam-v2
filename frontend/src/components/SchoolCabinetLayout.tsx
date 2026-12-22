@@ -17,6 +17,11 @@ export const SCHOOL_MENU = [
     label: "Проект «Анализ урока»",
     to: "/school/lesson-analysis",
   },
+  {
+    id: "methodist-evaluations",
+    label: "Оценки методиста",
+    to: "/school/methodist-evaluations",
+  },
   { id: "vacancies", label: "Вакансии", to: "/school/vacancies" },
   { id: "analytics", label: "Аналитика", to: "/school/analytics" },
   { id: "feedback", label: "Отзывы и пожелания", to: "/school/feedback" },

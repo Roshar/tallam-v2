@@ -489,3 +489,23 @@ export interface MethodistEvaluationPayload {
   thema: string;
   scores: Record<string, number>;
 }
+
+export interface SchoolMethodistEvaluationItem {
+  id: number;
+  teacherId: string;
+  teacherName: string;
+  subject: string;
+  theme: string;
+  classLabel: string;
+  cardType: "full" | "method";
+  date: string;
+  score: { sum: number; max: number; percent: number };
+  methodistName: string;
+}
+
+export interface SchoolMethodistEvaluationsResponse {
+  items: SchoolMethodistEvaluationItem[];
+  pagination: { page: number; limit: number; total: number };
+  academicYear: { startYear: number; label: string };
+  academicYears: number[];
+}

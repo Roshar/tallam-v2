@@ -570,3 +570,168 @@ export async function deleteMethodistEvaluation(methodistId: number, cardId: num
   );
   return Number(result.affectedRows ?? 0) > 0;
 }
+
+export interface SchoolMethodistEvaluationItem {
+  id: number;
+  teacherId: string;
+  teacherName: string;
+  subject: string;
+  theme: string;
+  classLabel: string;
+  cardType: "full" | "method";
+  date: string;
+  score: { sum: number; max: number; percent: number };
+  methodistName: string;
+}
+
+export async function listMethodistSchoolEvaluations(input: {
+  schoolId: number;
+  page?: number;
+  limit?: number;
+  academicYear?: number;
+  search?: string;
+  cardType?: string;
+}) {
+  await ensureMethodistEvaluationSchema();
+  const currentYear = currentAcademicStartYear();
+  const year = normalizeYear(input.academicYear, currentYear);
+  const yearStart = `${year}-09-01`;
+  const yearEnd = `${year + 1}-09-01`;
+  const page = Math.max(1, Math.trunc(input.page ?? 1));
+  const limit = normalizeLimit(Math.trunc(input.limit ?? 20));
+  const offset = (page - 1) * limit;
+  const search = (input.search ?? "").trim().slice(0, 150);
+  const cardType = input.cardType === "full" || input.cardType === "method" ? input.cardType : null;
+
+  const whereParts = [
+    "e.school_id = ?",
+    "e.evaluation_date >= ? AND e.evaluation_date < ?",
+  ];
+  const params: Array<number | string> = [input.schoolId, yearStart, yearEnd];
+  if (cardType) whereParts.push(cardType === "method" ? "e.card_type = 2" : "e.card_type <> 2");
+  if (search) {
+    const like = `%${search}%`;
+    whereParts.push(
+      "(CONCAT_WS(' ', t.surname, t.firstname, t.patronymic) LIKE ? OR e.thema LIKE ?)",
+    );
+    params.push(like, like);
+  }
+  const where = whereParts.join(" AND ");
+
+  const countRows = await query<Array<{ total: number }>>(
+    `SELECT COUNT(*) AS total
+     FROM methodist_evaluations e
+     JOIN teachers t ON t.id_teacher = e.teacher_id
+     WHERE ${where}`,
+    params,
+  );
+  const rows = await query<
+    Array<{
+      id: number;
+      teacher_id: string;
+      surname: string;
+      firstname: string;
+      patronymic: string | null;
+      title_discipline: string;
+      thema: string;
+      class_id: number;
+      liter_class: string | null;
+      card_type: number;
+      evaluation_date: string;
+      scores_json: string;
+      methodist_surname: string;
+      methodist_firstname: string;
+      methodist_patronymic: string | null;
+    }>
+  >(
+    `SELECT e.id, e.teacher_id, t.surname, t.firstname, t.patronymic,
+       dt.title_discipline, e.thema, e.class_id, e.liter_class, e.card_type,
+       DATE_FORMAT(e.evaluation_date, '%Y-%m-%d') AS evaluation_date,
+       e.scores_json,
+       m.surname AS methodist_surname, m.firstname AS methodist_firstname,
+       m.patronymic AS methodist_patronymic
+     FROM methodist_evaluations e
+     JOIN teachers t ON t.id_teacher = e.teacher_id
+     JOIN discipline_title dt ON dt.id_discipline = e.discipline_id
+     JOIN methodists m ON m.id = e.methodist_id
+     WHERE ${where}
+     ORDER BY e.evaluation_date DESC, e.id DESC
+     LIMIT ? OFFSET ?`,
+    [...params, limit, offset],
+  );
+  const items: SchoolMethodistEvaluationItem[] = rows.map((row) => {
+    const type: "full" | "method" = Number(row.card_type) === 2 ? "method" : "full";
+    let parsed: Record<string, unknown> = {};
+    try { parsed = JSON.parse(row.scores_json) as Record<string, unknown>; } catch { /* ignore */ }
+    const scores: Record<string, number> = {};
+    for (const key of CARD_SCALES[type].keys) scores[key] = Number(parsed[key] ?? 0);
+    const sum = scoreSum(scores, type);
+    return {
+      id: Number(row.id),
+      teacherId: row.teacher_id,
+      teacherName: [row.surname, row.firstname, row.patronymic].filter(Boolean).join(" "),
+      subject: row.title_discipline,
+      theme: row.thema,
+      classLabel: formatClass(Number(row.class_id), row.liter_class),
+      cardType: type,
+      date: row.evaluation_date,
+      score: { sum, max: CARD_SCALES[type].max, percent: percentOf(sum, CARD_SCALES[type].max) },
+      methodistName: [row.methodist_surname, row.methodist_firstname, row.methodist_patronymic]
+        .filter(Boolean)
+        .join(" "),
+    };
+  });
+  const yearRows = await query<Array<{ year_start: number }>>(
+    `SELECT DISTINCT YEAR(DATE_SUB(e.evaluation_date, INTERVAL 8 MONTH)) AS year_start
+     FROM methodist_evaluations e WHERE e.school_id = ?`,
+    [input.schoolId],
+  );
+  const academicYears = Array.from(
+    new Set([
+      currentYear,
+      ...yearRows.map((row) => Number(row.year_start)).filter((value) => value >= 2000 && value <= currentYear + 1),
+    ]),
+  ).sort((a, b) => b - a);
+  return {
+    items,
+    pagination: { page, limit, total: Number(countRows[0]?.total ?? 0) },
+    academicYear: { startYear: year, label: `${year}/${year + 1}` },
+    academicYears,
+  };
+}
+
+export async function getMethodistSchoolEvaluationDetail(schoolId: number, cardId: number) {
+  await ensureMethodistEvaluationSchema();
+  const rows = await query<
+    Array<{
+      id: number; methodist_id: number; teacher_id: string; school_id: number;
+      discipline_id: number; card_type: number; thema: string; class_id: number;
+      liter_class: string | null; evaluation_date: Date | string; scores_json: string;
+      surname: string; firstname: string; patronymic: string | null;
+      teacher_email: string | null; teacher_position: string | null;
+      school_name: string; area_name: string | null; discipline_title: string;
+      methodist_surname: string; methodist_firstname: string; methodist_patronymic: string | null;
+      methodist_position: string | null;
+    }>
+  >(
+    `SELECT e.id, e.methodist_id, e.teacher_id, e.school_id, e.discipline_id,
+       e.card_type, e.thema, e.class_id, e.liter_class,
+       DATE_FORMAT(e.evaluation_date, '%Y-%m-%d') AS evaluation_date, e.scores_json,
+       t.surname, t.firstname, t.patronymic, t.email AS teacher_email,
+       p.title_position AS teacher_position,
+       s.school_name, a.title_area AS area_name, dt.title_discipline,
+       m.surname AS methodist_surname, m.firstname AS methodist_firstname,
+       m.patronymic AS methodist_patronymic, m.position AS methodist_position
+     FROM methodist_evaluations e
+     JOIN teachers t ON t.id_teacher = e.teacher_id
+     JOIN schools s ON s.id_school = e.school_id
+     LEFT JOIN area a ON a.id_area = s.area_id
+     LEFT JOIN position p ON p.id_position = t.position
+     JOIN discipline_title dt ON dt.id_discipline = e.discipline_id
+     JOIN methodists m ON m.id = e.methodist_id
+     WHERE e.id = ? AND e.school_id = ? LIMIT 1`,
+    [cardId, schoolId],
+  );
+  if (!rows[0]) return null;
+  return buildDetail(rows[0]);
+}

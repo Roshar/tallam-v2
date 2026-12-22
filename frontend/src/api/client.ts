@@ -920,6 +920,31 @@ export const api = {
     );
   },
 
+
+  schoolMethodistEvaluations(params: {
+    page?: number;
+    limit?: number;
+    academicYear?: number;
+    search?: string;
+    cardType?: string;
+  }) {
+    const query = new URLSearchParams();
+    if (params.page) query.set("page", String(params.page));
+    if (params.limit) query.set("limit", String(params.limit));
+    if (params.academicYear) query.set("academicYear", String(params.academicYear));
+    if (params.search) query.set("search", params.search);
+    if (params.cardType) query.set("cardType", params.cardType);
+    return request<import("../types/school").SchoolMethodistEvaluationsResponse>(
+      `/api/school/methodist-evaluations?${query.toString()}`,
+    );
+  },
+
+  schoolMethodistEvaluationDetail(cardId: number) {
+    return request<import("../types/school").EvaluationDetail>(
+      `/api/school/methodist-evaluations/${cardId}`,
+    );
+  },
+
   methodistEvaluationOptions() {
     return request<import("../types/school").MethodistTeachersResponse>(
       "/api/methodist/evaluation-options",

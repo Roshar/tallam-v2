@@ -10,6 +10,8 @@ import { MethodistCabinetPage } from "./pages/MethodistCabinetPage";
 import { MethodistCardPage } from "./pages/MethodistCardPage";
 import { MethodistEvaluatePage } from "./pages/MethodistEvaluatePage";
 import { SchoolHomePage } from "./pages/school/SchoolHomePage";
+import { MethodistEvaluationsPage } from "./pages/school/MethodistEvaluationsPage";
+import { MethodistEvaluationViewPage } from "./pages/school/MethodistEvaluationViewPage";
 import { SchoolGuidePage } from "./pages/school/SchoolGuidePage";
 import { SchoolFeedbackPage } from "./pages/school/SchoolFeedbackPage";
 import { SchoolAnalyticsPage } from "./pages/school/SchoolAnalyticsPage";
@@ -86,6 +88,8 @@ export default function App() {
             <Route path="contract-data" element={<SchoolContractDataPage />} />
             <Route path="cabinet" element={<SchoolHomePage />} />
             <Route path="guide" element={<SchoolGuidePage />} />
+            <Route path="methodist-evaluations" element={<MethodistEvaluationsPage />} />
+            <Route path="methodist-evaluations/:cardId" element={<MethodistEvaluationViewPage />} />
             <Route path="feedback" element={<SchoolFeedbackPage />} />
             <Route path="analytics" element={<SchoolAnalyticsPage />} />
             <Route

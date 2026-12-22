@@ -79,6 +79,8 @@ export const enMessages: Record<string, string> = {
 
   // Оболочка школы
   "Главная": "Home",
+  "Оценки методиста": "Methodist evaluations",
+  "Оценка методиста": "Methodist evaluation",
   "База работников": "Staff records",
   "Списки": "Teacher lists",
   "Проект «Анализ урока»": "Lesson Analysis project",

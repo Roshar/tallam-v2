@@ -7,6 +7,7 @@ import * as analyticsController from "../controllers/analytics.controller.js";
 import * as teacherDeleteController from "../controllers/teacher-delete.controller.js";
 import * as selectionController from "../controllers/selection.controller.js";
 import * as dossierController from "../controllers/dossier.controller.js";
+import * as methodistVisibilityController from "../controllers/methodist-visibility.controller.js";
 import * as vacancyController from "../controllers/vacancy.controller.js";
 import {
   requireAuth,
@@ -459,6 +460,17 @@ router.get(
     entityId: (req) => req.params.teacherId,
   }),
   dossierController.teacherDossierHandler,
+);
+
+
+// --- Оценки методиста: только чтение, отдельный поток --------------------
+router.get(
+  "/methodist-evaluations",
+  methodistVisibilityController.listMethodistEvaluations,
+);
+router.get(
+  "/methodist-evaluations/:cardId",
+  methodistVisibilityController.getMethodistEvaluation,
 );
 
 export default router;
