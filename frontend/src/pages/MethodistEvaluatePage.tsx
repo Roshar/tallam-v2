@@ -4,6 +4,7 @@ import { api } from "../api/client";
 import "../styles/methodist.css";
 import { useAuth } from "../context/AuthContext";
 import { CabinetLayout } from "../components/Layout";
+import { SearchablePick, type SearchablePickOption } from "../components/SearchablePick";
 import {
   FULL_GROUPS,
   METHOD_GROUPS,
@@ -43,7 +44,10 @@ export function MethodistEvaluatePage() {
   const [error, setError] = useState("");
   const [hintItem, setHintItem] = useState<CriterionDef | null>(null);
 
+  const [schoolId, setSchoolId] = useState("");
+  const [schoolQuery, setSchoolQuery] = useState("");
   const [teacherId, setTeacherId] = useState("");
+  const [teacherQuery, setTeacherQuery] = useState("");
   const [disciplineId, setDisciplineId] = useState("");
   const [cardType, setCardType] = useState<EvaluationCardType>("method");
   const [classId, setClassId] = useState("");
@@ -55,6 +59,27 @@ export function MethodistEvaluatePage() {
   const groups = cardType === "full" ? FULL_GROUPS : METHOD_GROUPS;
   const criteria = useMemo(() => flattenCriteriaGroups(groups), [groups]);
   const selectedTeacher = options?.teachers.find((item) => item.id === teacherId);
+  const schoolCounts = new Map<number, { name: string; count: number }>();
+  for (const teacher of options?.teachers ?? []) {
+    const current = schoolCounts.get(teacher.schoolId);
+    if (current) current.count += 1;
+    else schoolCounts.set(teacher.schoolId, { name: teacher.schoolName, count: 1 });
+  }
+  const schoolOptionList: SearchablePickOption[] = Array.from(schoolCounts.entries())
+    .map(([id, value]) => ({
+      id: String(id),
+      label: value.name,
+      hint: `Педагогов по вашему предмету: ${value.count}`,
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label, "ru"));
+  const teacherOptionList: SearchablePickOption[] = (options?.teachers ?? [])
+    .filter((teacher) => String(teacher.schoolId) === schoolId)
+    .sort((a, b) => a.fullName.localeCompare(b.fullName, "ru"))
+    .map((teacher) => ({
+      id: teacher.id,
+      label: teacher.fullName,
+      hint: teacher.subjects.map((subject) => subject.title).join(", "),
+    }));
 
   useEffect(() => {
     if (user?.accountType !== "methodist") return;
@@ -98,10 +123,61 @@ export function MethodistEvaluatePage() {
     );
   }
 
-  function handleTeacherChange(value: string) {
-    setTeacherId(value);
-    const teacher = options?.teachers.find((item) => item.id === value);
+  function chooseSchool(option: SearchablePickOption) {
+    setSchoolId(option.id);
+    setSchoolQuery(option.label);
+    setTeacherId("");
+    setTeacherQuery("");
+    setDisciplineId("");
+    setScores(emptyScores(criteria));
+    setError("");
+  }
+
+  function handleSchoolQuery(value: string) {
+    setSchoolQuery(value);
+    if (schoolId) {
+      setSchoolId("");
+      setTeacherId("");
+      setTeacherQuery("");
+      setDisciplineId("");
+      setScores(emptyScores(criteria));
+    }
+    setError("");
+  }
+
+  function clearSchool() {
+    setSchoolId("");
+    setSchoolQuery("");
+    setTeacherId("");
+    setTeacherQuery("");
+    setDisciplineId("");
+    setScores(emptyScores(criteria));
+    setError("");
+  }
+
+  function chooseTeacher(option: SearchablePickOption) {
+    const teacher = options?.teachers.find((item) => item.id === option.id);
+    setTeacherId(option.id);
+    setTeacherQuery(option.label);
     setDisciplineId(teacher?.subjects[0] ? String(teacher.subjects[0].id) : "");
+    setScores(emptyScores(criteria));
+    setError("");
+  }
+
+  function handleTeacherQuery(value: string) {
+    setTeacherQuery(value);
+    if (teacherId) {
+      setTeacherId("");
+      setDisciplineId("");
+      setScores(emptyScores(criteria));
+    }
+    setError("");
+  }
+
+  function clearTeacher() {
+    setTeacherId("");
+    setTeacherQuery("");
+    setDisciplineId("");
     setScores(emptyScores(criteria));
     setError("");
   }
@@ -115,6 +191,10 @@ export function MethodistEvaluatePage() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setError("");
+    if (!schoolId) {
+      setError("Выберите школу");
+      return;
+    }
     if (!teacherId) {
       setError("Выберите педагога");
       return;
@@ -208,21 +288,34 @@ export function MethodistEvaluatePage() {
 
               <div className="evaluate-meta__fields">
                 <div className="form-group">
-                  <label htmlFor="methodist-teacher">Педагог</label>
-                  <select
-                    id="methodist-teacher"
-                    className="form-input"
+                  <SearchablePick
+                    id="methodist-school-pick"
+                    label="Шаг 1. Школа"
+                    value={schoolId}
+                    query={schoolQuery}
+                    options={schoolOptionList}
+                    onQueryChange={handleSchoolQuery}
+                    onSelect={chooseSchool}
+                    onClear={clearSchool}
+                    placeholder="Название школы, например СОШ 3"
+                    emptyText="Школа не найдена"
+                  />
+                </div>
+
+                <div className="form-group">
+                  <SearchablePick
+                    id="methodist-teacher-pick"
+                    label="Шаг 2. Педагог"
                     value={teacherId}
-                    onChange={(event) => handleTeacherChange(event.target.value)}
-                    required
-                  >
-                    <option value="">Выберите педагога</option>
-                    {options.teachers.map((teacher) => (
-                      <option key={teacher.id} value={teacher.id}>
-                        {teacher.fullName} - {teacher.schoolName}
-                      </option>
-                    ))}
-                  </select>
+                    query={teacherQuery}
+                    options={teacherOptionList}
+                    onQueryChange={handleTeacherQuery}
+                    onSelect={chooseTeacher}
+                    onClear={clearTeacher}
+                    placeholder="Начните вводить ФИО педагога"
+                    emptyText="Педагог не найден"
+                    disabled={!schoolId}
+                  />
                 </div>
 
                 <div className="evaluate-meta__row">

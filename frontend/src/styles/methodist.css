@@ -933,3 +933,108 @@
     padding: 0 0.6rem 0.65rem;
   }
 }
+
+/* Поиск школы и педагога в форме оценки методиста */
+.mp-pick {
+  position: relative;
+}
+
+.mp-pick__label {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.mp-pick__input-wrap {
+  position: relative;
+}
+
+.mp-pick__input {
+  padding-right: 2.2rem;
+}
+
+.mp-pick__clear {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.mp-pick__clear:hover {
+  background: var(--color-surface-blue);
+  color: var(--color-text);
+}
+
+.mp-pick__menu {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 310px;
+  padding: 0.25rem;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.mp-pick__option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mp-pick__option:hover,
+.mp-pick__option--active {
+  background: var(--color-surface-blue);
+}
+
+.mp-pick__option-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.mp-pick__option-hint {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+
+.mp-pick__empty,
+.mp-pick__more {
+  padding: 0.55rem 0.65rem;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.mp-pick__more {
+  border-top: 1px solid var(--color-border);
+}
