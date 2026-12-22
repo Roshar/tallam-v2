@@ -826,3 +826,110 @@
   color: var(--color-text-muted);
   font-size: 0.9rem;
 }
+
+.mp-group-summary {
+  margin: 0 0 0.6rem;
+  color: var(--color-text-muted);
+  font-size: 0.86rem;
+}
+
+.mp-teacher-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0 0 0.85rem;
+}
+
+.mp-teacher-group {
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.mp-teacher-group__head {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1.5fr) auto auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mp-teacher-group__head:hover {
+  background: var(--color-surface-blue);
+}
+
+.mp-teacher-group__chevron {
+  color: var(--color-darkblue);
+  font-size: 1rem;
+}
+
+.mp-teacher-group__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+}
+
+.mp-teacher-group__main strong {
+  font-size: 0.96rem;
+  line-height: 1.3;
+}
+
+.mp-teacher-group__main span {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+
+.mp-teacher-group__stat {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.mp-teacher-group__stat strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.mp-teacher-group__cards {
+  padding: 0 0.85rem 0.8rem;
+}
+
+.mp-teacher-group__cards .mp-table {
+  margin: 0;
+}
+
+@media (max-width: 1100px) {
+  .mp-teacher-group__head {
+    grid-template-columns: 20px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .mp-teacher-group__stat {
+    grid-column: 2;
+    white-space: normal;
+  }
+  .mp-teacher-group__stat + .mp-teacher-group__stat {
+    margin-top: -0.45rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .mp-teacher-group__head {
+    padding: 0.7rem;
+    gap: 0.5rem;
+  }
+  .mp-teacher-group__cards {
+    padding: 0 0.6rem 0.65rem;
+  }
+}

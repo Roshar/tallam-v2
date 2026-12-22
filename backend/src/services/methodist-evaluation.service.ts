@@ -6,6 +6,8 @@ import {
   loadMethodistContext,
   loadSchoolOptions,
   type AcademicYearInfo,
+  type MethodistCardGroup,
+  type MethodistCardGroupsResult,
   type MethodistCardRow,
   type MethodistCardsResult,
   type MethodistContext,
@@ -734,4 +736,215 @@ export async function getMethodistSchoolEvaluationDetail(schoolId: number, cardI
   );
   if (!rows[0]) return null;
   return buildDetail(rows[0]);
+}
+
+export async function listMethodistOwnCardGroups(input: {
+  methodistId: number;
+  page?: number;
+  limit?: number;
+  academicYear?: number;
+  schoolId?: number;
+  subjectId?: number;
+  cardType?: string;
+  search?: string;
+}): Promise<MethodistCardGroupsResult | null> {
+  await ensureMethodistEvaluationSchema();
+  const context = await loadMethodistContext(input.methodistId);
+  if (!context) return null;
+  const subjectIds = context.subjects.map((item) => item.id);
+  const currentYear = currentAcademicStartYear();
+  const year = normalizeYear(input.academicYear, currentYear);
+  const yearStart = `${year}-09-01`;
+  const yearEnd = `${year + 1}-09-01`;
+  const page = Math.max(1, Math.trunc(input.page ?? 1));
+  const limit = normalizeLimit(Math.trunc(input.limit ?? 20));
+  const offset = (page - 1) * limit;
+  const schoolId = input.schoolId && Number.isInteger(input.schoolId) ? input.schoolId : null;
+  const subjectId = input.subjectId && Number.isInteger(input.subjectId) ? input.subjectId : null;
+  const cardType = input.cardType === "full" || input.cardType === "method" ? input.cardType : null;
+  const search = (input.search ?? "").trim().slice(0, 150);
+
+  let school: { id: number; name: string } | null = null;
+  if (schoolId) {
+    const schoolRows = await query<Array<{ id_school: number; school_name: string }>>(
+      "SELECT id_school, school_name FROM schools WHERE id_school = ? AND area_id = ? LIMIT 1",
+      [schoolId, context.areaId],
+    );
+    if (schoolRows[0]) school = { id: Number(schoolRows[0].id_school), name: schoolRows[0].school_name };
+  }
+
+  const whereParts = [
+    "e.methodist_id = ?",
+    "s.area_id = ?",
+    "e.evaluation_date >= ? AND e.evaluation_date < ?",
+  ];
+  const filterParams: Array<number | string> = [input.methodistId, context.areaId, yearStart, yearEnd];
+  if (schoolId) {
+    whereParts.push("e.school_id = ?");
+    filterParams.push(schoolId);
+  }
+  if (subjectId) {
+    if (subjectIds.includes(subjectId)) {
+      whereParts.push("e.discipline_id = ?");
+      filterParams.push(subjectId);
+    } else {
+      whereParts.push("1 = 0");
+    }
+  }
+  if (cardType) whereParts.push(cardType === "method" ? "e.card_type = 2" : "e.card_type <> 2");
+  if (search) {
+    const like = `%${search}%`;
+    whereParts.push(
+      "(CONCAT_WS(' ', t.surname, t.firstname, t.patronymic) LIKE ? OR e.thema LIKE ?)",
+    );
+    filterParams.push(like, like);
+  }
+  const where = whereParts.join(" AND ");
+
+  const groupCountRows = await query<Array<{ total: number }>>(
+    `SELECT COUNT(*) AS total FROM (
+       SELECT 1 FROM methodist_evaluations e
+       JOIN teachers t ON t.id_teacher = e.teacher_id
+       JOIN schools s ON s.id_school = e.school_id
+       WHERE ${where}
+       GROUP BY e.teacher_id, e.school_id
+     ) grouped`,
+    filterParams,
+  );
+  const totalCardRows = await query<Array<{ total: number }>>(
+    `SELECT COUNT(*) AS total
+     FROM methodist_evaluations e
+     JOIN teachers t ON t.id_teacher = e.teacher_id
+     JOIN schools s ON s.id_school = e.school_id
+     WHERE ${where}`,
+    filterParams,
+  );
+  const groupRows = await query<
+    Array<{
+      teacher_id: string;
+      school_id: number;
+      surname: string;
+      firstname: string;
+      patronymic: string | null;
+      school_name: string;
+      cards_count: number;
+    }>
+  >(
+    `SELECT e.teacher_id, e.school_id, t.surname, t.firstname, t.patronymic,
+       s.school_name, COUNT(*) AS cards_count
+     FROM methodist_evaluations e
+     JOIN teachers t ON t.id_teacher = e.teacher_id
+     JOIN schools s ON s.id_school = e.school_id
+     WHERE ${where}
+     GROUP BY e.teacher_id, e.school_id, t.surname, t.firstname, t.patronymic, s.school_name
+     ORDER BY MAX(e.evaluation_date) DESC, t.surname ASC, t.firstname ASC, t.patronymic ASC
+     LIMIT ? OFFSET ?`,
+    [...filterParams, limit, offset],
+  );
+
+  let groups: MethodistCardGroup[] = [];
+  if (groupRows.length) {
+    const teacherIds = Array.from(new Set(groupRows.map((row) => row.teacher_id)));
+    const placeholders = teacherIds.map(() => "?").join(", ");
+    const cardRows = await query<
+      Array<{
+        id: number;
+        teacher_id: string;
+        surname: string;
+        firstname: string;
+        patronymic: string | null;
+        school_id: number;
+        school_name: string;
+        title_discipline: string;
+        thema: string;
+        class_id: number;
+        liter_class: string | null;
+        card_type: number;
+        evaluation_date: string;
+        scores_json: string;
+      }>
+    >(
+      `SELECT e.id, e.teacher_id, t.surname, t.firstname, t.patronymic,
+         e.school_id, s.school_name, dt.title_discipline, e.thema,
+         e.class_id, e.liter_class, e.card_type,
+         DATE_FORMAT(e.evaluation_date, '%Y-%m-%d') AS evaluation_date, e.scores_json
+       FROM methodist_evaluations e
+       JOIN teachers t ON t.id_teacher = e.teacher_id
+       JOIN schools s ON s.id_school = e.school_id
+       JOIN discipline_title dt ON dt.id_discipline = e.discipline_id
+       WHERE ${where} AND e.teacher_id IN (${placeholders})
+       ORDER BY e.evaluation_date DESC, e.id DESC`,
+      [...filterParams, ...teacherIds],
+    );
+    const cardsByGroup = new Map<string, MethodistCardRow[]>();
+    for (const row of cardRows) {
+      const type: "full" | "method" = Number(row.card_type) === 2 ? "method" : "full";
+      let parsed: Record<string, unknown> = {};
+      try { parsed = JSON.parse(row.scores_json) as Record<string, unknown>; } catch { /* ignore */ }
+      const scores: Record<string, number> = {};
+      for (const key of CARD_SCALES[type].keys) scores[key] = Number(parsed[key] ?? 0);
+      const sum = scoreSum(scores, type);
+      const item: MethodistCardRow = {
+        id: Number(row.id),
+        teacherId: row.teacher_id,
+        teacherName: [row.surname, row.firstname, row.patronymic].filter(Boolean).join(" "),
+        schoolId: Number(row.school_id),
+        schoolName: row.school_name,
+        discipline: row.title_discipline,
+        theme: row.thema,
+        classLabel: formatClass(Number(row.class_id), row.liter_class),
+        cardType: type,
+        date: row.evaluation_date,
+        score: { sum, max: CARD_SCALES[type].max, percent: percentOf(sum, CARD_SCALES[type].max) },
+      };
+      const key = `${row.teacher_id}:${row.school_id}`;
+      const list = cardsByGroup.get(key) ?? [];
+      list.push(item);
+      cardsByGroup.set(key, list);
+    }
+    groups = groupRows
+      .map((row) => {
+        const cards = cardsByGroup.get(`${row.teacher_id}:${row.school_id}`) ?? [];
+        const lastCard = cards[0];
+        if (!lastCard) return null;
+        return {
+          teacherId: row.teacher_id,
+          teacherName: [row.surname, row.firstname, row.patronymic].filter(Boolean).join(" "),
+          schoolId: Number(row.school_id),
+          schoolName: row.school_name,
+          disciplines: Array.from(new Set(cards.map((card) => card.discipline))),
+          cardsCount: Number(row.cards_count),
+          lastCard,
+          cards,
+        };
+      })
+      .filter((item): item is MethodistCardGroup => Boolean(item));
+  }
+
+  const yearRows = await query<Array<{ year_start: number }>>(
+    `SELECT DISTINCT YEAR(DATE_SUB(e.evaluation_date, INTERVAL 8 MONTH)) AS year_start
+     FROM methodist_evaluations e
+     JOIN schools s ON s.id_school = e.school_id
+     WHERE e.methodist_id = ? AND s.area_id = ?`,
+    [input.methodistId, context.areaId],
+  );
+  const academicYears = Array.from(
+    new Set([
+      currentYear,
+      ...yearRows.map((row) => Number(row.year_start)).filter((value) => value >= 2000 && value <= currentYear + 1),
+    ]),
+  ).sort((a, b) => b - a);
+
+  return {
+    area: context.area,
+    subjects: context.subjects.map((item) => item.title),
+    subjectOptions: context.subjects,
+    schoolOptions: await loadSchoolOptions(context.areaId),
+    academicYear: { startYear: year, label: `${year}/${year + 1}` },
+    academicYears,
+    school,
+    groups,
+    totalCards: Number(totalCardRows[0]?.total ?? 0),
+    pagination: { page, limit, total: Number(groupCountRows[0]?.total ?? 0) },
+  };
 }

@@ -7,9 +7,11 @@ const router = Router();
 router.use(requireAuth, requireRole("methodist"));
 router.get("/schools", methodistController.schools);
 router.get("/cards", methodistController.cards);
+router.get("/cards/grouped", methodistController.groupedCards);
 router.get("/cards/:cardId", methodistController.cardDetail);
 router.get("/evaluation-options", methodistController.evaluationOptions);
 router.get("/my-cards", methodistController.myCards);
+router.get("/my-cards/grouped", methodistController.groupedMyCards);
 router.post(
   "/my-cards",
   auditHttpAction({

@@ -914,6 +914,28 @@ export const api = {
     );
   },
 
+  methodistCardGroups(params: {
+    page?: number;
+    limit?: number;
+    academicYear?: number;
+    schoolId?: number;
+    subjectId?: number;
+    cardType?: string;
+    search?: string;
+  }) {
+    const query = new URLSearchParams();
+    if (params.page) query.set("page", String(params.page));
+    if (params.limit) query.set("limit", String(params.limit));
+    if (params.academicYear) query.set("academicYear", String(params.academicYear));
+    if (params.schoolId) query.set("schoolId", String(params.schoolId));
+    if (params.subjectId) query.set("subjectId", String(params.subjectId));
+    if (params.cardType) query.set("cardType", params.cardType);
+    if (params.search) query.set("search", params.search);
+    return request<import("../types/school").MethodistCardGroupsResponse>(
+      `/api/methodist/cards/grouped?${query.toString()}`,
+    );
+  },
+
   methodistCardDetail(cardId: number) {
     return request<import("../types/school").EvaluationDetail>(
       `/api/methodist/cards/${cardId}`,
@@ -970,6 +992,28 @@ export const api = {
     if (params.search) query.set("search", params.search);
     return request<import("../types/school").MethodistCardsResponse>(
       `/api/methodist/my-cards?${query.toString()}`,
+    );
+  },
+
+  methodistOwnCardGroups(params: {
+    page?: number;
+    limit?: number;
+    academicYear?: number;
+    schoolId?: number;
+    subjectId?: number;
+    cardType?: string;
+    search?: string;
+  }) {
+    const query = new URLSearchParams();
+    if (params.page) query.set("page", String(params.page));
+    if (params.limit) query.set("limit", String(params.limit));
+    if (params.academicYear) query.set("academicYear", String(params.academicYear));
+    if (params.schoolId) query.set("schoolId", String(params.schoolId));
+    if (params.subjectId) query.set("subjectId", String(params.subjectId));
+    if (params.cardType) query.set("cardType", params.cardType);
+    if (params.search) query.set("search", params.search);
+    return request<import("../types/school").MethodistCardGroupsResponse>(
+      `/api/methodist/my-cards/grouped?${query.toString()}`,
     );
   },
 

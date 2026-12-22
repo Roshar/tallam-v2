@@ -509,3 +509,20 @@ export interface SchoolMethodistEvaluationsResponse {
   academicYear: { startYear: number; label: string };
   academicYears: number[];
 }
+
+export interface MethodistCardGroup {
+  teacherId: string;
+  teacherName: string;
+  schoolId: number;
+  schoolName: string;
+  disciplines: string[];
+  cardsCount: number;
+  lastCard: MethodistCardRow;
+  cards: MethodistCardRow[];
+}
+
+export interface MethodistCardGroupsResponse
+  extends Omit<MethodistCardsResponse, "items"> {
+  groups: MethodistCardGroup[];
+  totalCards: number;
+}

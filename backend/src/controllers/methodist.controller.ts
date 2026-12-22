@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import {
   getMethodistCardDetail,
+  listMethodistCardGroups,
   listMethodistCards,
   listMethodistSchools,
 } from "../services/methodist.service.js";
@@ -9,6 +10,7 @@ import {
   createMethodistEvaluation,
   deleteMethodistEvaluation,
   getMethodistOwnCardDetail,
+  listMethodistOwnCardGroups,
   listMethodistOwnCards,
   listMethodistTeachers,
 } from "../services/methodist-evaluation.service.js";
@@ -215,5 +217,50 @@ export async function deleteMyCard(req: Request, res: Response) {
   } catch (error) {
     console.error("Methodist evaluation delete error:", error);
     return res.status(500).json({ error: "Не удалось удалить оценку" });
+  }
+}
+
+
+export async function groupedCards(req: Request, res: Response) {
+  const id = methodistId(req);
+  if (!id) return res.status(403).json({ error: "Доступ только для методиста" });
+  try {
+    const result = await listMethodistCardGroups({
+      methodistId: id,
+      page: Number(req.query.page ?? 1) || 1,
+      limit: Number(req.query.limit ?? 20) || 20,
+      academicYear: req.query.academicYear ? Number(req.query.academicYear) : undefined,
+      schoolId: req.query.schoolId ? Number(req.query.schoolId) : undefined,
+      subjectId: req.query.subjectId ? Number(req.query.subjectId) : undefined,
+      cardType: String(req.query.cardType ?? ""),
+      search: String(req.query.search ?? ""),
+    });
+    if (!result) return res.status(403).json({ error: "Кабинет методиста недоступен" });
+    return res.json(result);
+  } catch (error) {
+    console.error("Methodist grouped cards error:", error);
+    return res.status(500).json({ error: "Не удалось загрузить карты" });
+  }
+}
+
+export async function groupedMyCards(req: Request, res: Response) {
+  const id = methodistId(req);
+  if (!id) return res.status(403).json({ error: "Доступ только для методиста" });
+  try {
+    const result = await listMethodistOwnCardGroups({
+      methodistId: id,
+      page: Number(req.query.page ?? 1) || 1,
+      limit: Number(req.query.limit ?? 20) || 20,
+      academicYear: req.query.academicYear ? Number(req.query.academicYear) : undefined,
+      schoolId: req.query.schoolId ? Number(req.query.schoolId) : undefined,
+      subjectId: req.query.subjectId ? Number(req.query.subjectId) : undefined,
+      cardType: String(req.query.cardType ?? ""),
+      search: String(req.query.search ?? ""),
+    });
+    if (!result) return res.status(403).json({ error: "Кабинет методиста недоступен" });
+    return res.json(result);
+  } catch (error) {
+    console.error("Methodist own grouped cards error:", error);
+    return res.status(500).json({ error: "Не удалось загрузить ваши оценки" });
   }
 }

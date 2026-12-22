@@ -6,7 +6,7 @@ import { TablePagination } from "../components/TablePagination";
 import { api } from "../api/client";
 import "../styles/methodist.css";
 import type {
-  MethodistCardsResponse,
+  MethodistCardGroupsResponse,
   MethodistSchoolFilter,
   MethodistSchoolSort,
   MethodistSchoolsResponse,
@@ -90,8 +90,9 @@ export function MethodistCabinetPage() {
   const { user, loading, logout } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [schoolsData, setSchoolsData] = useState<MethodistSchoolsResponse | null>(null);
-  const [cardsData, setCardsData] = useState<MethodistCardsResponse | null>(null);
-  const [myCardsData, setMyCardsData] = useState<MethodistCardsResponse | null>(null);
+  const [cardsData, setCardsData] = useState<MethodistCardGroupsResponse | null>(null);
+  const [myCardsData, setMyCardsData] = useState<MethodistCardGroupsResponse | null>(null);
+  const [expandedTeachers, setExpandedTeachers] = useState<Set<string>>(new Set());
   const [academicYears, setAcademicYears] = useState<number[]>([
     currentAcademicStartYear(),
   ]);
@@ -159,7 +160,7 @@ export function MethodistCabinetPage() {
             })
         : view === "cards"
           ? api
-              .methodistCards({
+              .methodistCardGroups({
                 page: cardsPage,
                 limit,
                 academicYear,
@@ -177,7 +178,7 @@ export function MethodistCabinetPage() {
                 );
               })
           : api
-              .methodistOwnCards({
+              .methodistOwnCardGroups({
                 page: cardsPage,
                 limit,
                 academicYear,
@@ -221,6 +222,10 @@ export function MethodistCabinetPage() {
     user?.accountType,
   ]);
 
+  useEffect(() => {
+    setExpandedTeachers(new Set());
+  }, [view, cardsPage, limit, academicYear, cardSearch, scopedSchoolId, scopedSubjectId, cardType]);
+
   if (loading) {
     return <div className="loading-state">Загрузка...</div>;
   }
@@ -238,8 +243,8 @@ export function MethodistCabinetPage() {
     .join(" ");
   const activeData =
     view === "schools" ? schoolsData : view === "cards" ? cardsData : myCardsData;
-  const cardsListData: MethodistCardsResponse | null =
-    view === "schools" ? null : (activeData as MethodistCardsResponse | null);
+  const cardsListData: MethodistCardGroupsResponse | null =
+    view === "schools" ? null : (activeData as MethodistCardGroupsResponse | null);
   const contextData = activeData ?? schoolsData ?? cardsData ?? myCardsData;
   const subjects = contextData?.subjects ?? [];
   const area = contextData?.area ?? "";
@@ -300,6 +305,15 @@ export function MethodistCabinetPage() {
 
   function switchView(next: "schools" | "cards" | "my") {
     updateParams({ view: next === "schools" ? null : next });
+  }
+
+  function toggleTeacherGroup(groupKey: string) {
+    setExpandedTeachers((previous) => {
+      const next = new Set(previous);
+      if (next.has(groupKey)) next.delete(groupKey);
+      else next.add(groupKey);
+      return next;
+    });
   }
 
   function openSchoolCards(school: { id: number; schoolName: string }) {
@@ -840,65 +854,112 @@ export function MethodistCabinetPage() {
 
             {cardsListData ? (
               <>
-                <div className="mp-table-wrap">
-                  <table className="mp-table mp-table--cards">
-                    <thead>
-                      <tr>
-                        <th>Дата</th>
-                        <th>Школа</th>
-                        <th>Педагог</th>
-                        {showSubjectColumn ? <th>Предмет</th> : null}
-                        <th>Тема урока</th>
-                        <th>Класс</th>
-                        <th>Тип</th>
-                        <th>Итог</th>
-                        <th><span className="mp-visually-hidden">Действие</span></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {cardsListData.items.map((card) => (
-                        <tr key={card.id} className="mp-row">
-                          <td data-label="Дата">{formatCardDate(card.date)}</td>
-                          <td data-label="Школа">{card.schoolName}</td>
-                          <td data-label="Педагог">{card.teacherName}</td>
-                          {showSubjectColumn ? (
-                            <td data-label="Предмет">{card.discipline}</td>
-                          ) : null}
-                          <td data-label="Тема урока">{card.theme || "Без темы"}</td>
-                          <td data-label="Класс">{card.classLabel || "—"}</td>
-                          <td data-label="Тип">
-                            <span className={`mp-type mp-type--${card.cardType}`}>
-                              {cardTypeLabel(card.cardType)}
+                <p className="mp-group-summary">
+                  Педагоги: {cardsListData.pagination.total} · Карты: {cardsListData.totalCards}
+                </p>
+                <div className="mp-teacher-groups">
+                  {cardsListData.groups.map((group) => {
+                    const groupKey = `${group.teacherId}:${group.schoolId}`;
+                    const expanded = expandedTeachers.has(groupKey);
+                    const groupId = `mp-teacher-cards-${group.teacherId}-${group.schoolId}`;
+                    return (
+                      <section key={groupKey} className="mp-teacher-group">
+                        <button
+                          type="button"
+                          className="mp-teacher-group__head"
+                          aria-expanded={expanded}
+                          aria-controls={groupId}
+                          onClick={() => toggleTeacherGroup(groupKey)}
+                        >
+                          <span className="mp-teacher-group__chevron" aria-hidden="true">
+                            {expanded ? "▾" : "▸"}
+                          </span>
+                          <span className="mp-teacher-group__main">
+                            <strong>{group.teacherName}</strong>
+                            <span>
+                              {group.schoolName}
+                              {showSubjectColumn && group.disciplines.length
+                                ? ` · ${group.disciplines.join(", ")}`
+                                : ""}
                             </span>
-                          </td>
-                          <td data-label="Итог">
-                            <div className="mp-score">
-                              <strong>{card.score.percent}%</strong>
-                              <span>
-                                {card.score.sum} из {card.score.max} баллов
-                              </span>
+                          </span>
+                          <span className="mp-teacher-group__stat">
+                            Карт: <strong>{group.cardsCount}</strong>
+                          </span>
+                          <span className="mp-teacher-group__stat">
+                            Последняя: <strong>{formatCardDate(group.lastCard.date)}</strong>
+                          </span>
+                          <span className="mp-teacher-group__stat">
+                            Итог: <strong>{group.lastCard.score.percent}%</strong> ·{" "}
+                            {cardTypeLabel(group.lastCard.cardType)}
+                          </span>
+                        </button>
+
+                        {expanded ? (
+                          <div id={groupId} className="mp-teacher-group__cards">
+                            <div className="mp-table-wrap">
+                              <table className="mp-table mp-table--cards">
+                                <thead>
+                                  <tr>
+                                    <th>Дата</th>
+                                    {showSubjectColumn ? <th>Предмет</th> : null}
+                                    <th>Тема урока</th>
+                                    <th>Класс</th>
+                                    <th>Тип</th>
+                                    <th>Итог</th>
+                                    <th>
+                                      <span className="mp-visually-hidden">Действие</span>
+                                    </th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {group.cards.map((card) => (
+                                    <tr key={card.id} className="mp-row">
+                                      <td data-label="Дата">{formatCardDate(card.date)}</td>
+                                      {showSubjectColumn ? (
+                                        <td data-label="Предмет">{card.discipline}</td>
+                                      ) : null}
+                                      <td data-label="Тема урока">{card.theme || "Без темы"}</td>
+                                      <td data-label="Класс">{card.classLabel || "—"}</td>
+                                      <td data-label="Тип">
+                                        <span className={`mp-type mp-type--${card.cardType}`}>
+                                          {cardTypeLabel(card.cardType)}
+                                        </span>
+                                      </td>
+                                      <td data-label="Итог">
+                                        <div className="mp-score">
+                                          <strong>{card.score.percent}%</strong>
+                                          <span>
+                                            {card.score.sum} из {card.score.max} баллов
+                                          </span>
+                                        </div>
+                                      </td>
+                                      <td data-label="Действие">
+                                        <Link
+                                          to={`/methodist/${view === "my" ? "my-cards" : "cards"}/${card.id}?${searchParams.toString()}`}
+                                          className="mp-open"
+                                          aria-label={`Открыть карту: ${card.teacherName}, ${card.theme || "без темы"}`}
+                                        >
+                                          Открыть карту
+                                        </Link>
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
                             </div>
-                          </td>
-                          <td data-label="Действие">
-                            <Link
-                              to={`/methodist/${view === "my" ? "my-cards" : "cards"}/${card.id}?${searchParams.toString()}`}
-                              className="mp-open"
-                              aria-label={`Открыть карту: ${card.teacherName}, ${card.theme || "без темы"}`}
-                            >
-                              Открыть карту
-                            </Link>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                          </div>
+                        ) : null}
+                      </section>
+                    );
+                  })}
                 </div>
 
-                {cardsListData.items.length === 0 ? (
+                {cardsListData.groups.length === 0 ? (
                   <p className="mp-empty">
                     {view === "my"
                       ? "Вы ещё не создавали оценки по выбранным условиям."
-                      : "Карты по выбранным условиям не найдены."}
+                      : "Педагоги по выбранным условиям не найдены."}
                   </p>
                 ) : null}
 
