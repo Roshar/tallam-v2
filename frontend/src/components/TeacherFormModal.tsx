@@ -284,6 +284,11 @@ export function TeacherFormModal({
       return;
     }
 
+    if (form.kpkPlace.trim().length > 200) {
+      setError("Место, программа (тема) КПК: не более 200 символов. Сократите название программы.");
+      return;
+    }
+
     setSubmitting(true);
 
     const payload = buildPayload(form);
@@ -627,7 +632,11 @@ export function TeacherFormModal({
                     value={form.kpkPlace}
                     onChange={(e) => updateField("kpkPlace", e.target.value)}
                     placeholder="ГБУ ДПО «ИРО ЧР», название программы"
+                    maxLength={200}
                   />
+                  <p className="form-field-hint">
+                    До 200 символов. {form.kpkPlace.length}/200
+                  </p>
                 </div>
                 <div className="form-group">
                   <FieldLabel htmlFor="teacher-kpk-year">

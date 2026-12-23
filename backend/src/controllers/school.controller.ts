@@ -229,6 +229,12 @@ function parseWorkerBody(body: Partial<CreateTeacherInput & UpdateTeacherInput>)
         "Выберите хотя бы один предмет. Без предмета нельзя добавить оценку урока. Если это не учитель, отметьте «Администрация»." as const,
     };
   }
+  if (String(body.kpkPlace ?? "").trim().length > 200) {
+    return {
+      error:
+        "Место, программа (тема) КПК: не более 200 символов. Сократите название программы." as const,
+    };
+  }
 
   return {
     data: {
