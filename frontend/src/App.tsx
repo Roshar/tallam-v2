@@ -9,7 +9,7 @@ import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { MethodistCabinetPage } from "./pages/MethodistCabinetPage";
 import { MethodistCardPage } from "./pages/MethodistCardPage";
 import { MethodistEvaluatePage } from "./pages/MethodistEvaluatePage";
-import { SchoolHomePage } from "./pages/school/SchoolHomePage";
+import { SchoolHomeTransitionPage } from "./pages/school/SchoolHomeTransitionPage";
 import { MethodistEvaluationsPage } from "./pages/school/MethodistEvaluationsPage";
 import { MethodistEvaluationViewPage } from "./pages/school/MethodistEvaluationViewPage";
 import { SchoolGuidePage } from "./pages/school/SchoolGuidePage";
@@ -68,6 +68,7 @@ import "./styles/admin-templates.css";
 import "./styles/cabinet-chat.css";
 import "./styles/theme.css";
 import "./styles/i18n.css";
+import "./styles/transition.css";
 import { useEveningTheme } from "./hooks/useEveningTheme";
 
 export default function App() {
@@ -86,7 +87,7 @@ export default function App() {
           <Route path="/school" element={<SchoolCabinetShell />}>
             <Route path="subscription" element={<SchoolSubscriptionPage />} />
             <Route path="contract-data" element={<SchoolContractDataPage />} />
-            <Route path="cabinet" element={<SchoolHomePage />} />
+            <Route path="cabinet" element={<SchoolHomeTransitionPage />} />
             <Route path="guide" element={<SchoolGuidePage />} />
             <Route path="methodist-evaluations" element={<MethodistEvaluationsPage />} />
             <Route path="methodist-evaluations/:cardId" element={<MethodistEvaluationViewPage />} />

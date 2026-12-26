@@ -1,25 +1,10 @@
 import { useEffect, useState } from "react";
-import { Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { api, schoolLandingPath } from "../api/client";
 import { useAuth } from "../context/AuthContext";
-import { ProfileMenu } from "./ProfileMenu";
 import { useI18n } from "../i18n/I18nContext";
-
-const ADMIN_MENU = [
-  { label: "Главная", to: "/admin/cabinet", enabled: true },
-  { label: "Школы", to: "/admin/schools", enabled: true },
-  { label: "Подписки", to: "/admin/subscriptions", enabled: true },
-  { label: "Продления", to: "/admin/renewals", enabled: true },
-  { label: "Расчёты", to: "/admin/settlements", enabled: true },
-  { label: "Отзывы", to: "/admin/feedback", enabled: true },
-  { label: "Вакансии", to: "/admin/vacancies", enabled: true },
-  { label: "Обращения", to: "/admin/recovery", enabled: true },
-  { label: "Заготовки", to: "/admin/templates", enabled: true },
-  { label: "Логи", to: "/admin/logs", enabled: true },
-  { label: "Чат поддержки", to: "/admin/chat", enabled: true },
-  { label: "Проекты", to: "/admin/projects", enabled: false },
-  { label: "Методисты", to: "/admin/methodists", enabled: false },
-] as const;
+import { TransitionAdminHeader } from "./TransitionAdminHeader";
+import { TransitionUpdateStrip } from "./TransitionUpdateStrip";
 
 export function AdminCabinetShell() {
   const { t } = useI18n();
@@ -126,81 +111,17 @@ export function AdminCabinetShell() {
   }
 
   return (
-    <div className="app-shell">
-      <header className="cabinet-header admin-header">
-        <nav className="cabinet-nav">
-          <div className="cabinet-nav__inner page-container">
-            <div className="cabinet-nav__brand">
-              <div>
-                <h1 className="cabinet-nav__logo">Tallam</h1>
-                <p className="cabinet-nav__school">{t("Панель управления платформой")}</p>
-              </div>
-              <span className="cabinet-nav__badge">{t("Администратор")}</span>
-            </div>
-
-            <div className="cabinet-nav__user">
-              <span className="cabinet-nav__email">{user.email}</span>
-              <ProfileMenu
-                name={t("Администратор")}
-                email={user.email}
-                onLogout={() => void logout()}
-                accountantLoading={accountantLoading}
-                onAccountantLogin={() => void openAccountantCabinet()}
-              />
-            </div>
-          </div>
-        </nav>
-
-        <nav className="cabinet-tabs" aria-label={t("Разделы администратора")}>
-          <div className="cabinet-tabs__inner page-container">
-            <ul className="cabinet-menu">
-              {ADMIN_MENU.map((item) => (
-                <li key={item.to}>
-                  {item.enabled ? (
-                    <NavLink
-                      to={item.to}
-                      className={({ isActive }) =>
-                        `cabinet-menu__item${isActive ? " active" : ""}`
-                      }
-                    >
-                      {t(item.label)}
-                      {item.to === "/admin/renewals" && renewalQueue > 0 ? (
-                        <span
-                          className="cabinet-menu__badge"
-                          aria-label={`${renewalQueue} ${t("заявок ожидают подтверждения оплаты")}`}
-                        >
-                          {renewalQueue > 99 ? "99+" : renewalQueue}
-                        </span>
-                      ) : null}
-                      {item.to === "/admin/feedback" && feedbackUnread > 0 ? (
-                        <span
-                          className="cabinet-menu__badge"
-                          aria-label={`${feedbackUnread} ${t("непрочитанных переписок")}`}
-                        >
-                          {feedbackUnread > 99 ? "99+" : feedbackUnread}
-                        </span>
-                      ) : null}
-                      {item.to === "/admin/recovery" && recoveryUnread > 0 ? (
-                        <span
-                          className="cabinet-menu__badge"
-                          aria-label={`${recoveryUnread} ${t("новых обращений")}`}
-                        >
-                          {recoveryUnread > 99 ? "99+" : recoveryUnread}
-                        </span>
-                      ) : null}
-                    </NavLink>
-                  ) : (
-                    <span className="cabinet-menu__item admin-menu__disabled">
-                      {t(item.label)}
-                      <span className="cabinet-menu__soon">{t("скоро")}</span>
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </nav>
-      </header>
+    <div className="app-shell transition-admin-shell">
+      <TransitionUpdateStrip />
+      <TransitionAdminHeader
+        userEmail={user.email}
+        onLogout={() => void logout()}
+        accountantLoading={accountantLoading}
+        onAccountantLogin={() => void openAccountantCabinet()}
+        renewalQueue={renewalQueue}
+        feedbackUnread={feedbackUnread}
+        recoveryUnread={recoveryUnread}
+      />
 
       <main className="cabinet-main">
         <div className="page-container cabinet-content">

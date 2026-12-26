@@ -1,0 +1,36 @@
+.ts-update-strip {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 30px;
+  padding: 5px 16px;
+  font: 500 13px/19px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  color: #295488;
+  background: #eaf3ff;
+  border-bottom: 1px solid #dae8fa;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.ts-update-strip::before {
+  content: "";
+  flex: 0 0 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3175cc;
+  box-shadow: 0 0 0 3px #d5e7ff;
+}
+:root[data-theme="dark"] .ts-update-strip {
+  color: #b6d6ff;
+  background: #1a2d42;
+  border-color: #263d57;
+}
+:root[data-theme="dark"] .ts-update-strip::before {
+  background: #83bfff;
+  box-shadow: 0 0 0 3px #284665;
+}
+@media print {
+  .ts-update-strip { display: none; }
+}

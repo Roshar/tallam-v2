@@ -11,6 +11,11 @@ interface ProfileMenuProps {
   passwordHref?: string;
   accountantLoading?: boolean;
   onAccountantLogin?: () => void;
+  variant?: "default" | "transition";
+  triggerLabel?: string;
+  avatarInitial?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export function ProfileMenu({
@@ -20,11 +25,24 @@ export function ProfileMenu({
   passwordHref,
   accountantLoading = false,
   onAccountantLogin,
+  variant = "default",
+  triggerLabel,
+  avatarInitial,
+  open: controlledOpen,
+  onOpenChange,
 }: ProfileMenuProps) {
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const initial = (name || email).trim().charAt(0).toUpperCase() || "?";
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const initial =
+    (avatarInitial || name || email).trim().charAt(0).toUpperCase() || "?";
+
+  function setOpen(next: boolean) {
+    if (controlledOpen === undefined) setInternalOpen(next);
+    onOpenChange?.(next);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -34,7 +52,10 @@ export function ProfileMenu({
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -45,16 +66,35 @@ export function ProfileMenu({
   }, [open]);
 
   return (
-    <div className="profile-menu" ref={rootRef}>
+    <div
+      className={`profile-menu${
+        variant === "transition" ? " profile-menu--transition" : ""
+      }`}
+      ref={rootRef}
+    >
       <button
+        ref={triggerRef}
         className="profile-menu__trigger"
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={t("Меню аккаунта")}
-        onClick={() => setOpen((current) => !current)}
+        aria-label={
+          triggerLabel
+            ? `${triggerLabel}: ${t("Меню аккаунта")}`
+            : t("Меню аккаунта")
+        }
+        onClick={() => setOpen(!open)}
       >
-        {initial}
+        <span className="profile-menu__trigger-avatar">{initial}</span>
+        {triggerLabel ? (
+          <>
+            <span className="profile-menu__trigger-label">{triggerLabel}</span>
+            <span
+              className="profile-menu__trigger-chevron"
+              aria-hidden="true"
+            />
+          </>
+        ) : null}
       </button>
 
       {open ? (
@@ -76,10 +116,24 @@ export function ProfileMenu({
               {t("Сменить пароль")}
             </Link>
           ) : null}
-          <div className="profile-menu__row">
-            <ThemeToggle />
-            <LanguageSwitcher />
-          </div>
+          {variant === "transition" ? (
+            <div className="profile-menu__preferences">
+              <div className="profile-menu__preference">
+                <ThemeToggle />
+              </div>
+              <div className="profile-menu__preference">
+                <span className="profile-menu__preference-label">
+                  {t("Язык")}
+                </span>
+                <LanguageSwitcher />
+              </div>
+            </div>
+          ) : (
+            <div className="profile-menu__row">
+              <ThemeToggle />
+              <LanguageSwitcher />
+            </div>
+          )}
           {onAccountantLogin ? (
             <button
               className="profile-menu__accountant"

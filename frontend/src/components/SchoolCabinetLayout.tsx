@@ -1,12 +1,13 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { api } from "../api/client";
 import { useAuth } from "../context/AuthContext";
-import { ProfileMenu } from "./ProfileMenu";
 import { useSchool } from "../context/SchoolContext";
 import { isAiAssistantEnabled } from "../config/aiAssistant";
 import { CabinetChat } from "./CabinetChat";
 import { useI18n } from "../i18n/I18nContext";
+import { TransitionSchoolHeader } from "./TransitionSchoolHeader";
+import { TransitionUpdateStrip } from "./TransitionUpdateStrip";
 
 export const SCHOOL_MENU = [
   { id: "home", label: "Главная", to: "/school/cabinet" },
@@ -54,6 +55,7 @@ export function SchoolCabinetLayout({
     user?.accountType === "school" && user.cabinetAccess === "billing";
   const impersonating = Boolean(user?.impersonatedBy);
   const aiEnabled = isAiAssistantEnabled(profile?.schoolId);
+  const isTransitionHome = location.pathname === "/school/cabinet";
   const menu = billingOnly
     ? [SUBSCRIPTION_ITEM]
     : [...SCHOOL_MENU, SUBSCRIPTION_ITEM];
@@ -118,7 +120,11 @@ export function SchoolCabinetLayout({
   }
 
   return (
-    <div className="app-shell">
+    <div
+      className={`app-shell transition-school-shell${
+        isTransitionHome ? " transition-school-shell--home" : ""
+      }`}
+    >
       {impersonating ? (
         <div className="impersonation-banner">
           <div className="page-container impersonation-banner__inner">
@@ -143,60 +149,15 @@ export function SchoolCabinetLayout({
           </div>
         </div>
       ) : null}
-      <header className="cabinet-header">
-        <nav className="cabinet-nav">
-          <div className="cabinet-nav__inner page-container">
-            <div className="cabinet-nav__brand">
-              <div>
-                <h1 className="cabinet-nav__logo">Tallam</h1>
-                {profile?.schoolName ? (
-                  <p className="cabinet-nav__school">{profile.schoolName}</p>
-                ) : null}
-              </div>
-              <span className="cabinet-nav__badge">
-                {t(billingOnly ? "Продление" : "Школа")}
-              </span>
-            </div>
-            <div className="cabinet-nav__user">
-              <span className="cabinet-nav__email">{userEmail}</span>
-              <ProfileMenu
-                name={profile?.schoolName ?? userEmail}
-                email={userEmail}
-                onLogout={onLogout}
-                passwordHref="/school/subscription#password"
-              />
-            </div>
-          </div>
-        </nav>
-
-        <nav className="cabinet-tabs" aria-label={t("Разделы кабинета")}>
-          <div className="cabinet-tabs__inner page-container">
-            <ul className="cabinet-menu">
-              {menu.map((item) => (
-                <li key={item.id}>
-                  <NavLink
-                    to={item.to}
-                    end={item.to === "/school/cabinet"}
-                    className={({ isActive }) =>
-                      `cabinet-menu__item${isActive ? " active" : ""}`
-                    }
-                  >
-                    {t(item.label)}
-                    {item.id === "feedback" && unreadFeedback > 0 ? (
-                      <span
-                        className="cabinet-menu__badge"
-                        aria-label={`${unreadFeedback} ${t("новых сообщений")}`}
-                      >
-                        {unreadFeedback > 99 ? "99+" : unreadFeedback}
-                      </span>
-                    ) : null}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </nav>
-      </header>
+      <TransitionUpdateStrip />
+      <TransitionSchoolHeader
+        menu={menu}
+        schoolName={profile?.schoolName ?? null}
+        userEmail={userEmail}
+        onLogout={onLogout}
+        unreadFeedback={unreadFeedback}
+        billingOnly={billingOnly}
+      />
 
       <main className="cabinet-main">
         <div className="page-container cabinet-content">
