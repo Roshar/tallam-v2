@@ -8,7 +8,7 @@ import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
 type Tab = "school" | "methodist";
 
 export function LoginPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { user, loading, login } = useAuth();
   const [searchParams] = useSearchParams();
   const initialEmail = searchParams.get("email") ?? "";
@@ -174,6 +174,10 @@ export function LoginPage() {
           <p className="auth-card__support">
             {t("Нужна помощь?")}{" "}
             <a href="mailto:webrush@mail.ru">webrush@mail.ru</a>
+            {" · "}
+            <a href={language === "en" ? "/en/about/" : "/about/"}>
+              {t("О платформе и возможностях")}
+            </a>
           </p>
         </div>
       </section>

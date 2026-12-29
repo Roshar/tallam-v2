@@ -26,6 +26,8 @@
 
 Стек: npm workspaces (`frontend` Vite+React+TS, `backend` Express+TS), MySQL 8 в Docker на хосте `:3307`.
 
+Публичное описание и SEO-входы: статические страницы `/about/` и `/en/about/`, `robots.txt`, `sitemap.xml`, метаданные и JSON-LD; SPA-оболочка входа закрыта `noindex` и ведёт на публичную страницу. Подробности, проверка и оставшиеся серверные шаги - [`docs/SEO.md`](docs/SEO.md).
+
 ## Как запустить
 
 ```bash

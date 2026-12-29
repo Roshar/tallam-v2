@@ -43,6 +43,7 @@ export const enMessages: Record<string, string> = {
   "Методическая и комплексная оценка уроков": "Methodological and comprehensive lesson evaluation",
   "Аналитика, рекомендации и инструменты для работы школы":
     "Analytics, recommendations and school management tools",
+  "О платформе и возможностях": "About the platform and its features",
   "Вход в систему": "Sign in",
   "Личный кабинет образовательной организации": "School account",
   "Кабинет методиста": "Methodist account",

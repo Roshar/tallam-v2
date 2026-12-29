@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /school/
+Disallow: /admin/
+Disallow: /methodist/
+Disallow: /status
+
+Sitemap: https://tallam.ru/sitemap.xml

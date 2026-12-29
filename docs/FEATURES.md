@@ -728,3 +728,13 @@
 - **Проверка:** сборка проходит; Chrome 1280/1470 и 390 px, светлая и тёмная темы, RU/EN; строка видна на всех маршрутах двух оболочек; открываются профиль и «Ещё»; скролл и печать проверены; при `false` строка исчезает, шапка начинается с `y=0`; затем `true` восстановлен. Снимки и лог - в `reports/tallam-strip-only-2026-12-27/report/`.
 - **Ограничения:** правка временная. Другие кабинеты, глобальные стили, API, БД, права и данные не изменялись.
 - **Выкатка:** вошла в коммит `f88c704`; на проде `SHOW_INTERFACE_UPDATE = true`; строка видна школе в обеих темах и локалях. Отключение остаётся через `false` и пересборку.
+
+## 31. Публичное описание платформы и SEO-обвязка
+
+`🚧` · локально 29.12.2026, DeepSeek Harness (ветка `feature/tallam-transition-ui`, база `a3821b0`); без коммита и выкатки
+
+- **Что:** добавлены публичные статические страницы `/about/` (RU) и `/en/about/` (EN): что такое Tallam, для кого, возможности, как устроена работа, регион Чеченская Республика, FAQ и контакты. У страниц свои title, description, canonical, hreflang, Open Graph, Twitter Card и JSON-LD. SPA-оболочка входа, которая ведёт в приватные кабинеты, закрыта `noindex, follow`; на странице входа появилась ссылка «О платформе и возможностях».
+- **Файлы:** `frontend/public/about/index.html`, `frontend/public/en/about/index.html`, `frontend/public/seo-landing.css`, `frontend/public/robots.txt`, `frontend/public/sitemap.xml`, `frontend/public/tallam-og-ru.png`, `frontend/public/tallam-og-en.png`; `frontend/index.html`, `frontend/src/pages/LoginPage.tsx`, `frontend/src/i18n/en.ts`, `frontend/public/site.webmanifest`, `frontend/vite.config.ts` (dev/preview directory index). Полная схема и серверные шаги - [`SEO.md`](SEO.md).
+- **Индексация:** `robots.txt` закрывает `/api/`, `/school/`, `/admin/`, `/methodist/`, `/status` и указывает sitemap; `sitemap.xml` содержит две публичные страницы с `xhtml:link` alternates. Неизвестные пути по-прежнему отдаются SPA с 200, но SPA закрыт `noindex`; 301 с `www` и HTTP 404 требуют отдельной правки nginx перед выкаткой.
+- **Проверка:** `npm run build` проходит; Chrome 360/1280 в светлой и тёмной темах, RU/EN; один `h1`, метаданные и JSON-LD парсятся, горизонтального overflow нет; ссылка со входа ведёт на нужную языковую страницу; `robots.txt` отдаётся `text/plain`, sitemap - XML, URL из sitemap отвечают 200. Отчёт и снимки: `reports/tallam-seo-improvements-2026-12-29/report/`.
+- **Ограничения:** без выкатки в поиск ничего не попадёт. Нужны nginx-шаг с `www` и 404, а также подтверждение владельца в Яндекс.Вебмастере и Google Search Console; внешние устаревшие карточки не исправлялись.
