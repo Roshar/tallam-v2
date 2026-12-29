@@ -1,6 +1,6 @@
 # SEO и публичное описание Tallam
 
-Локальная доработка от 29.12.2026, DeepSeek Harness. Прод не изменялся; серверный шаг с `www` и 404 описан ниже отдельно.
+Выкачено 29.12.2026, DeepSeek Harness: коммит `aa3fdd0`, тег `pre-seo-2026-12-29` (`a3821b0`), `DEPLOY_OK 20261229-214517`.
 
 Исходный аудит: `reports/tallam-seo-audit-2026-12-29/report/REPORT.md`.
 
@@ -46,24 +46,23 @@
 
 Полный отчёт, снимки и логи: `reports/tallam-seo-improvements-2026-12-29/report/`.
 
-## Серверный шаг после согласования выкатки
+## Nginx на проде
 
-Код уже даёт canonical для страниц и `noindex` для SPA, но два серверных пункта аудита требуют nginx:
+Конфиг `/etc/nginx/sites-available/tallam` изменён 29.12.2026 после `nginx -t` и reload. Бэкап до правки: `/root/tallam-backups/tallam-nginx-before-seo-20261229.conf`. Diff хранится в `reports/tallam-seo-improvements-2026-12-29/report/nginx/tallam.nginx.patch`.
 
-1. **301 с `https://www.tallam.ru` на `https://tallam.ru`.** Сейчас оба хоста отдают 200, хотя canonical на лендинге уже указывает на основной домен. В `server`-блоке 443 (где `server_name` содержит `www.tallam.ru`) добавить до `location`: `if ($host = www.tallam.ru) { return 301 https://tallam.ru$request_uri; }`. В блоке 80 существующий редирект `if ($host = www.tallam.ru)` сейчас ведёт на `https://$host$request_uri`; заменить цель на `https://tallam.ru$request_uri`. Перед reload обязательно `nginx -t`. Это проще, чем отдельный server-блок, и не меняет сертификат.
-2. **Настоящий 404 для неизвестных путей.** Сейчас `try_files $uri $uri/ /index.html;` отдаёт 200 на любой неизвестный URL; после JS он ведёт на `/auth`. Пока все SPA-адреса закрыты `noindex`, но для чистого HTTP-статуса нужно отдельное правило для не-SPA путей или отдельный allowlist маршрутов; это менять только после проверки всех вложенных маршрутов, чтобы не сломать прямые ссылки.
+1. **301 с `www`.** HTTPS-блок возвращает `301 https://tallam.ru$request_uri` при `$host = www.tallam.ru`; в 80-блоке тот же адрес также ведёт сразу на apex. Запрос с query string сохраняет query.
+2. **Настоящий 404.** `location /` использует `try_files $uri $uri/ @spa_fallback`. В fallback `map $uri $tallam_spa_route` разрешает только фактические клиентские маршруты из `App.tsx`; иначе `return 404`. Проверены все 50 статических и примерных динамических маршрутов: HTTP 200; неизвестные `/nope-xyz-404`, `/school/nope`, `/admin/nope` - 404.
+3. **Manifest.** `/site.webmanifest` теперь отдаётся с `Content-Type: application/manifest+json`.
 
-Дополнительно на сервере можно отдавать `site.webmanifest` с `application/manifest+json` вместо `application/octet-stream`. Это не блокирующий SEO-пункт.
+После выкатки проверено:
 
-После выкатки:
+- `https://www.tallam.ru/about/` - 301 на `https://tallam.ru/about/`; `http://www.tallam.ru/` - 301 сразу на apex.
+- `https://tallam.ru/robots.txt` - `text/plain`; `sitemap.xml` - `text/xml`; `/about/`, `/en/about/` - HTML 200.
 
-- проверить `curl -I https://www.tallam.ru/` - ожидается 301 на apex;
-- проверить `https://tallam.ru/robots.txt`, `https://tallam.ru/sitemap.xml`, `https://tallam.ru/about/`, `https://tallam.ru/en/about/`;
-- в Яндекс.Вебмастере и Google Search Console подтвердить сайт, проверить sitemap и запросить переобход `/about/` и `/en/about/`;
-- обновить устаревшие внешние описания, в том числе карточку справочника с неверной рубрикой «отделочные работы»; без правки этих площадок результат не изменится мгновенно.
+## Что не сделано
 
-## Что не сделано в этой локальной правке
-
-- Не менялись nginx, DNS, Сервер и продовые данные.
+- Яндекс.Вебмастер и Google Search Console: нет доступа для подтверждения и переобхода; это следующий шаг владельца.
+- Устаревшие внешние описания (новости 2022 года, карточка справочника с неверной рубрикой «отделочные работы») не исправлялись.
+- DNS и продовые данные не менялись.
 - Не добавлялись коды подтверждения Google/Яндекса: их нужно получить в кабинетах владельца.
 - Не проводился внешний массовый обход/покупка ссылок.
