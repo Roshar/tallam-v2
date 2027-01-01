@@ -190,7 +190,9 @@ export async function canSchoolAccessAiReport(
     `SELECT 1 AS found
      FROM ai_assistant_messages m
      JOIN ai_assistant_conversations c ON c.id = m.conversation_id
-     WHERE c.school_id = ? AND INSTR(m.content, ?) > 0
+     WHERE c.school_id = ?
+       AND m.role = 'assistant'
+       AND INSTR(m.content, ?) > 0
      LIMIT 1`,
     [schoolId, `/api/school/ai/reports/${filename}`],
   );
