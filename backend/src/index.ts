@@ -34,6 +34,7 @@ import {
 const MySQLStore = MySQLStoreFactory(session);
 
 const app = express();
+app.disable("x-powered-by");
 
 const sessionConnection = mysql.createPool({
   host: config.db.host,
@@ -76,7 +77,10 @@ app.use(cors({
   credentials: true,
 }));
 
-app.use(express.json());
+// Do not accept compressed JSON request bodies: body-parser < 2.4.0 can crash
+// the process on a compressed body with trailing bytes. The frontend sends
+// plain JSON; compressed bodies are not needed by the API.
+app.use(express.json({ inflate: false }));
 app.use(cookieParser());
 app.use(session({
   name: config.session.name,

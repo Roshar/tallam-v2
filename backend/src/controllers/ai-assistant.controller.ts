@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   AiAssistantError,
+  canSchoolAccessAiReport,
   chatWithAssistant,
   createAiSuggestion,
   deleteAiConversation,
@@ -96,19 +97,29 @@ export async function report(req: Request, res: Response) {
     return res.status(400).json({ error: "Некорректный файл" });
   }
 
-  const reportsDir = path.resolve(
-    path.dirname(fileURLToPath(import.meta.url)),
-    "../../data/ai-reports",
-  );
-  const filePath = path.join(reportsDir, filename);
-  if (!fs.existsSync(filePath)) {
-    return res.status(404).json({ error: "Файл не найден" });
-  }
+  try {
+    const owned = await canSchoolAccessAiReport(user.schoolId, filename);
+    if (!owned) {
+      return res.status(404).json({ error: "Файл не найден" });
+    }
 
-  return res.download(
-    filePath,
-    "Аналитическая_справка_Аллероевская_СШ2_2026-2027.docx",
-  );
+    const reportsDir = path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      "../../data/ai-reports",
+    );
+    const filePath = path.join(reportsDir, filename);
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ error: "Файл не найден" });
+    }
+
+    return res.download(
+      filePath,
+      "Аналитическая_справка_Аллероевская_СШ2_2026-2027.docx",
+    );
+  } catch (error) {
+    console.error("AI report download error:", error);
+    return res.status(500).json({ error: "Не удалось загрузить файл" });
+  }
 }
 
 export async function usage(req: Request, res: Response) {
