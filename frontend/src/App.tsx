@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { I18nProvider } from "./i18n/I18nContext";
 import { AdminCabinetShell } from "./components/AdminCabinetShell";
@@ -71,6 +71,16 @@ import "./styles/i18n.css";
 import "./styles/transition.css";
 import { useEveningTheme } from "./hooks/useEveningTheme";
 
+function MethodistEvaluationLegacyRedirect() {
+  const { cardId } = useParams();
+  return (
+    <Navigate
+      to={`/school/lesson-analysis/methodist-evaluations${cardId ? `/${cardId}` : ""}`}
+      replace
+    />
+  );
+}
+
 export default function App() {
   useEveningTheme();
 
@@ -89,8 +99,19 @@ export default function App() {
             <Route path="contract-data" element={<SchoolContractDataPage />} />
             <Route path="cabinet" element={<SchoolHomeTransitionPage />} />
             <Route path="guide" element={<SchoolGuidePage />} />
-            <Route path="methodist-evaluations" element={<MethodistEvaluationsPage />} />
-            <Route path="methodist-evaluations/:cardId" element={<MethodistEvaluationViewPage />} />
+            <Route
+              path="methodist-evaluations"
+              element={
+                <Navigate
+                  to="/school/lesson-analysis/methodist-evaluations"
+                  replace
+                />
+              }
+            />
+            <Route
+              path="methodist-evaluations/:cardId"
+              element={<MethodistEvaluationLegacyRedirect />}
+            />
             <Route path="feedback" element={<SchoolFeedbackPage />} />
             <Route path="analytics" element={<SchoolAnalyticsPage />} />
             <Route
@@ -112,6 +133,14 @@ export default function App() {
             <Route
               path="lesson-analysis/members"
               element={<LessonAnalysisMembersPage />}
+            />
+            <Route
+              path="lesson-analysis/methodist-evaluations"
+              element={<MethodistEvaluationsPage />}
+            />
+            <Route
+              path="lesson-analysis/methodist-evaluations/:cardId"
+              element={<MethodistEvaluationViewPage />}
             />
             <Route
               path="lesson-analysis/teachers/:teacherId"

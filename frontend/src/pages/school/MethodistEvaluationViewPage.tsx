@@ -40,7 +40,10 @@ export function MethodistEvaluationViewPage() {
   return (
     <div className="evaluate-page evaluation-view mp-card-view">
       <div className="mp-card-nav print-hide">
-        <Link to="/school/methodist-evaluations" className="teacher-profile__back">
+        <Link
+          to="/school/lesson-analysis/methodist-evaluations"
+          className="teacher-profile__back"
+        >
           ← К оценкам методиста
         </Link>
       </div>
@@ -48,7 +51,10 @@ export function MethodistEvaluationViewPage() {
         <div className="alert alert-error">
           {error}
           <div className="mp-card-nav__back-error">
-            <Link to="/school/methodist-evaluations" className="teacher-profile__back">
+            <Link
+              to="/school/lesson-analysis/methodist-evaluations"
+              className="teacher-profile__back"
+            >
               Вернуться к оценкам методиста
             </Link>
           </div>

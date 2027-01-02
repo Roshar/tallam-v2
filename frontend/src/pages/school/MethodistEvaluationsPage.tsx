@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../api/client";
+import { LessonAnalysisTabs } from "../../components/LessonAnalysisTabs";
 import { TablePagination } from "../../components/TablePagination";
 import "../../styles/methodist.css";
 import type {
@@ -88,6 +89,7 @@ export function MethodistEvaluationsPage() {
   return (
     <div className="card">
       <div className="card-body">
+        <LessonAnalysisTabs active="methodist" />
         <header className="school-guide__header">
           <h2 className="page-title">Оценки методиста</h2>
           <p className="page-subtitle">
@@ -195,7 +197,7 @@ export function MethodistEvaluationsPage() {
                       <td data-label="Действие">
                         <Link
                           className="mp-open"
-                          to={`/school/methodist-evaluations/${item.id}`}
+                          to={`/school/lesson-analysis/methodist-evaluations/${item.id}`}
                           aria-label={`Открыть оценку методиста: ${item.teacherName}, ${item.theme || "без темы"}`}
                         >
                           Открыть

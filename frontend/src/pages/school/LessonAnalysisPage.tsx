@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../api/client";
 import { TeachersTable } from "../../components/TeachersTable";
+import { LessonAnalysisTabs } from "../../components/LessonAnalysisTabs";
 import type { LessonAnalysisResponse, TeacherListItem } from "../../types/school";
 
 export function LessonAnalysisPage() {
@@ -24,6 +25,7 @@ export function LessonAnalysisPage() {
   return (
     <div className="card">
       <div className="card-body">
+        <LessonAnalysisTabs active="participants" />
         <div className="page-header-row">
           <div>
             <h2 className="page-title">
